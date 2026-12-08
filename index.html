@@ -18,11 +18,11 @@ input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px}
 <script>
 const KEY='jamaat';let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){alert('ڈیٹا نہیں پڑھا جا سکا');throw e}
-D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[]};
+D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[],literature:[]};D={units:[],literature:[],...D};
 const $=s=>document.querySelector(s),now=()=>new Date().toLocaleDateString('en-CA');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>d?new Date(d+'T00:00').toLocaleDateString('ur-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت'};
+const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت',literature:'اشتہار و لٹریچر'};
 // field: key,label,type
 const S={
 members:[['name','نام'],['no','رکنیت نمبر'],['post','عہدہ'],['qaum','قوم / قبیلہ'],['unit','یونٹ','units'],['area','علاقہ'],['address','پتہ'],['location','لوکیشن','gps'],['phone','فون','tel'],['whatsapp','واٹس ایپ','tel'],['facebook','فیس بک لنک','url'],['tiktok','ٹک ٹاک لنک','url'],['fee','ماہانہ چندہ','number'],['joined','تاریخِ شمولیت','date'],['ref','کس نے شامل کروایا','members'],['photo','تصویر','file']],
@@ -31,46 +31,48 @@ programs:[['name','عنوان'],['kind','قسم',['اجلاس','جلسہ','تق�
 mashwara:[['by','رکن','members'],['program','اجلاس','programs'],['note','مشورہ','area']],
 chanda:[['by','رکن','members'],['month','کس مہینے کا','month'],['amount','رقم','number'],['date','وصولی تاریخ','date']],
 accounts:[['kind','قسم',['آمد','خرچ']],['name','مد / تفصیل'],['amount','رقم','number'],['program','پروگرام','programs'],['date','تاریخ','date']],
-history:[['name','عنوان'],['date','تاریخ','date'],['note','تفصیل','area']]};
+history:[['name','عنوان'],['date','تاریخ','date'],['note','تفصیل','area']],
+literature:[['name','عنوان'],['kind','قسم',['اشتہار','لٹریچر','اعلان']],['date','تاریخ','date'],['link','لنک','url'],['image','تصویر','file'],['note','تفصیل','area']]};
 const find=(t,id)=>D[t].find(x=>x.id==id),nm=(t,id)=>esc(find(t,id)?.name||'');
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){alert('محفوظ نہیں ہوا، جگہ بھر گئی ہے');return false}}
 function missed(m){if(!+m.fee||!m.joined)return[];const r=[];let[y,n]=m.joined.split('-').map(Number);const end=now().slice(0,7);
 for(;;){const k=y+'-'+String(n).padStart(2,'0');if(k>end)break;
 if(sum(D.chanda.filter(c=>c.by==m.id&&c.month==k))<+m.fee)r.push(k);if(++n>12){n=1;y++}}return r}
-const link=(u,t)=>/^https?:\/\//i.test(u||'')?`<a class="b" target="_blank" rel="noopener" href="${esc(u)}">${t}</a>`:'';
+const link=(u,t)=>/^https?:\/\//i.test(u||'')?`<a class="b" ${native()?'':'target="_blank" rel="noopener"'} href="${esc(u)}">${t}</a>`:'';
 function card(t,x){let h='';
 if(t=='members'){const n=D.members.filter(a=>a.ref==x.id).length,w=(x.whatsapp||'').replace(/\D/g,'').replace(/^0/,'92');
 h=`<div class="p"><img src="${esc(x.photo||'icon-192.png')}"><b>${n}</b></div><b>${esc(x.name)}</b><div>${esc(x.no)} ${esc(x.post)}</div>`;
 h+=`<button onclick="show('${x.id}')">پروفائل</button>`+(w?link('https://wa.me/'+w,'واٹس ایپ'):'')}
-else h=S[t].filter(f=>x[f[0]]).map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='programs'||y=='units'?nm(y,x[k]):y=='date'?day(x[k]):esc(x[k])}</div>`).join('');
+else h=S[t].filter(f=>x[f[0]]&&f[2]!='file'&&f[0]!='link').map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='programs'||y=='units'?nm(y,x[k]):y=='date'?day(x[k]):esc(x[k])}</div>`).join('');
 if(t=='programs'){const a=sum(D.accounts.filter(r=>r.program==x.id&&r.kind=='آمد')),e=sum(D.accounts.filter(r=>r.program==x.id&&r.kind=='خرچ'));
 h+=`<div>آمد ${a} | خرچ ${e} | فرق ${a-e}</div><button onclick="attend('${x.id}')">حاضری (${(x.present||[]).length})</button>`}
-return `<div class="c">${h}<button onclick="form('${t}','${x.id}')">ترمیم</button></div>`}
+if(t=='literature')h+=(x.image?`<img style="max-width:100%" src="${esc(x.image)}">`:'')+link(x.link,'کھولیں');
+return `<div class="c">${h}<button onclick="edit('${t}','${x.id}')">ترمیم</button></div>`}
 function home(){const inc=sum(D.chanda)+sum(D.accounts.filter(a=>a.kind=='آمد')),out=sum(D.accounts.filter(a=>a.kind=='خرچ'));
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date));
-$('#m').innerHTML=`<div class="c">کل آمد: ${inc}<br>کل چندہ (ماہانہ): ${sum(D.chanda)}<br>کل خرچ: ${out}<br><b>موجودہ رقم: ${inc-out}</b><br>ارکان: ${D.members.length}</div>
+$('#m').innerHTML=times()+`<button onclick="pdf('خلاصہ حساب')">PDF نکالیں</button><div class="c">کل آمد: ${inc}<br>کل چندہ (ماہانہ): ${sum(D.chanda)}<br>کل خرچ: ${out}<br><b>موجودہ رقم: ${inc-out}</b><br>ارکان: ${D.members.length}</div>
 <h3>آئندہ پروگرام</h3>${next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'}
 <h3>بقایا چندہ</h3>${D.members.map(m=>{const x=missed(m);return x.length?`<div class="c w">${esc(m.name)}: ${x.length} ماہ (${x.join('، ')})</div>`:''}).join('')||'کوئی بقایا نہیں'}
 <h3>بیک اپ</h3><button onclick="backup()">بیک اپ محفوظ کریں</button><label>بیک اپ واپس لائیں<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`}
-function list(t){$('#m').innerHTML=`<button onclick="form('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('')}
-function form(t,id){const x=id?find(t,id):{joined:now(),date:now(),month:now().slice(0,7)};
+function list(t){$('#m').innerHTML=`<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
+function edit(t,id){const x=id?find(t,id):{joined:now(),date:now(),month:now().slice(0,7)};
 $('#m').innerHTML=`<h3>${T[t]}</h3><form id="f">${S[t].map(([k,l,y='text'])=>{const v=esc(x[k]);let i;
 if(Array.isArray(y)||S[y]){const o=Array.isArray(y)?y.map(a=>[a,a]):D[y].map(a=>[a.id,a.name]);i=`<select name="${k}"><option value=""></option>${o.map(([a,b])=>`<option value="${esc(a)}" ${x[k]==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
 else if(y=='area')i=`<textarea name="${k}">${v}</textarea>`;
-else if(y=='file')i=`<input type="file" accept="image/*" onchange="photo(this.files[0])"><input type="hidden" name="${k}" value="${v}">`;
+else if(y=='file')i=`<input type="file" accept="image/*" onchange="photo(this.files[0],'${k}')"><input type="hidden" name="${k}" value="${v}">`;
 else if(y=='gps')i=`<input name="${k}" value="${v}"><button type="button" onclick="gps()">موجودہ لوکیشن لیں</button>`;
 else i=`<input name="${k}" type="${y}" value="${v}" ${k=='name'||k=='amount'?'required':''}>`;
 return `<label>${l}${y=='gps'?'</label>'+i:i+'</label>'}`}).join('')}<button>محفوظ کریں</button>${id?'<button type="button" id="del">حذف کریں</button>':''}</form>`;
 $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
 if(id)Object.assign(x,v);else D[t].push({...v,id:Date.now().toString(36)});if(save())list(t)};
 if(id)$('#del').onclick=()=>{if(confirm('واقعی حذف کریں؟')){D[t]=D[t].filter(a=>a.id!=id);save();list(t)}}}
-function photo(f){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s=Math.min(i.width,i.height);
-c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,200,200);$('[name=photo]').value=c.toDataURL('image/jpeg',.7)};i.src=URL.createObjectURL(f)}
+function photo(f,k){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),q=Math.min(1,(k=='photo'?300:700)/Math.max(i.width,i.height));c.width=i.width*q;c.height=i.height*q;
+c.getContext('2d').drawImage(i,0,0,c.width,c.height);$(`[name=${k}]`).value=c.toDataURL('image/jpeg',.65)};i.onerror=()=>alert('تصویر نہیں کھلی');i.src=URL.createObjectURL(f)}
 function gps(){navigator.geolocation.getCurrentPosition(p=>$('[name=location]').value=p.coords.latitude+','+p.coords.longitude,()=>alert('لوکیشن نہیں ملی'))}
 function show(id){const m=find('members',id),mine=t=>D[t].filter(a=>a.by==id);
 const pr=D.programs.filter(p=>(p.present||[]).includes(id)),added=D.members.filter(a=>a.ref==id);
-$('#m').innerHTML=`<div class="c">${S.members.filter(f=>m[f[0]]&&!['photo','facebook','tiktok'].includes(f[0])).map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='units'?nm(y,m[k]):esc(m[k])}</div>`).join('')}
+$('#m').innerHTML=`<button onclick="pdf('رکن کا ریکارڈ')">PDF نکالیں</button><div class="c">${S.members.filter(f=>m[f[0]]&&!['photo','facebook','tiktok'].includes(f[0])).map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='units'?nm(y,m[k]):esc(m[k])}</div>`).join('')}
 ${m.phone?`<a class="b" href="tel:${esc(m.phone)}">کال</a>`:''}${link(m.facebook,'فیس بک')}${link(m.tiktok,'ٹک ٹاک')}${m.location?link('https://maps.google.com/?q='+encodeURIComponent(m.location),'نقشہ'):''}</div>
 <div class="c">حاضریاں: ${pr.length}<br>${pr.map(p=>esc(p.name)+' ('+esc(p.date)+')').join('<br>')}</div>
 <div class="c">کل چندہ: ${sum(mine('chanda'))}<br><span class="w">بقایا ماہ: ${missed(m).join('، ')||'کوئی نہیں'}</span></div>
@@ -79,11 +81,46 @@ ${m.phone?`<a class="b" href="tel:${esc(m.phone)}">کال</a>`:''}${link(m.faceb
 function attend(id){const p=find('programs',id);p.present=p.present||[];
 $('#m').innerHTML=`<h3>حاضری: ${esc(p.name)}</h3>`+D.members.map(m=>`<div class="c"><label><input style="width:auto" type="checkbox" value="${m.id}" ${p.present.includes(m.id)?'checked':''}> ${esc(m.name)}</label></div>`).join('');
 $('#m').onchange=e=>{if(e.target.type!='checkbox'||!e.target.value)return;p.present=[...document.querySelectorAll('input:checked')].map(i=>i.value);save()}}
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='backup-'+now()+'.json';a.click()}
-async function restore(f){try{const v=JSON.parse(await f.text());if(!Object.keys(T).every(k=>Array.isArray(v[k])))throw 0;
-if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D=v;save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
+const native=()=>!!window.Capacitor?.isNativePlatform();
+async function saveFile(name,b64,type){try{if(native()){const{Filesystem:F,Share:H}=Capacitor.Plugins;const r=await F.writeFile({path:name,data:b64,directory:'CACHE'});await H.share({files:[r.uri]})}
+else{const a=document.createElement('a');a.href='data:'+type+';base64,'+b64;a.download=name;a.click()}}catch(e){alert('فائل محفوظ یا شیئر نہیں ہوئی')}}
+function backup(){let b='';for(const c of new TextEncoder().encode(JSON.stringify(D)))b+=String.fromCharCode(c);saveFile('backup-'+now()+'.json',btoa(b),'application/json')}
+function pdf(title){const lines=[title,now()];for(const e of $('#m').querySelectorAll('.c,h3'))if(!e.hidden){const c=e.cloneNode(true);c.querySelectorAll('button,a,.p,input[type=file]').forEach(n=>n.remove());
+c.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));c.querySelectorAll('div').forEach(n=>n.append('\n'));const k=e.querySelector('input[type=checkbox]');lines.push(...c.textContent.split('\n').filter(v=>v.trim()).map(v=>(k?(k.checked?'✔ ':'✘ '):'')+v),'')}
+const cv=document.createElement('canvas');cv.width=1240;cv.height=1754;const g=cv.getContext('2d'),pages=[];let y;
+const fresh=()=>{g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#000';g.font='28px serif';g.direction='rtl';g.textAlign='right';y=90},end=()=>pages.push(atob(cv.toDataURL('image/jpeg',.8).split(',')[1]));
+const put=t=>{if(y>1680){end();fresh()}g.fillText(t,1160,y);y+=58};fresh();
+for(const l of lines){let r='';for(const w of l.split(' ')){if(r&&g.measureText(r+' '+w).width>1080){put(r);r=w}else r=r?r+' '+w:w}put(r)}end();
+const o=['<</Type/Catalog/Pages 2 0 R>>',''],kids=[];
+for(const j of pages){const n=o.length+1,d='q 595 0 0 842 0 0 cm /I Do Q';kids.push(n+' 0 R');
+o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`,`<</Length ${d.length}>>stream\n${d}\nendstream`,`<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n${j}\nendstream`)}
+o[1]=`<</Type/Pages/Kids[${kids.join(' ')}]/Count ${kids.length}>>`;
+let f='%PDF-1.4\n';const off=o.map((b,i)=>{const at=f.length;f+=`${i+1} 0 obj\n${b}\nendobj\n`;return at});const x=f.length;
+f+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+saveFile('record-'+now()+'.pdf',btoa(f),'application/pdf')}
+// prayer times: Muzaffargarh, Karachi 18°, Hanafi asr
+function prayers(){const R=Math.PI/180,LA=30.07,LO=71.19,d=Date.parse(now()+'T07:00Z')/864e5+2440587.5-2451545,
+g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*d)*R,
+ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15,dec=Math.asin(Math.sin(e)*Math.sin(L)),eq=((q/15-ra)%24+36)%24-12,noon=12+5-LO/15-eq;
+const h=a=>Math.acos((Math.sin(a*R)-Math.sin(LA*R)*Math.sin(dec))/(Math.cos(LA*R)*Math.cos(dec)))/R/15;
+const asr=Math.atan(1/(2+Math.tan(Math.abs(LA*R-dec))))/R;
+const f=t=>{const m=Math.round(t*60);return((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0')};
+return[['فجر',noon-h(-18)],['طلوعِ آفتاب',noon-h(-.833)],['ظہر',noon+1/60],['عصر',noon+h(asr)],['غروبِ آفتاب / مغرب',noon+h(-.833)],['عشاء',noon+h(-18)]].map(([n,t])=>n+': '+f(t))}
+const adj=()=>+localStorage.getItem('hijriAdj')||0;
+function setAdj(n){localStorage.setItem('hijriAdj',adj()+n);home()}
+function desi(){const t=new Date(),M=[['ماگھ',0,14],['پھگن',1,13],['چیت',2,14],['وساکھ',3,14],['جیٹھ',4,15],['ہاڑ',5,15],['ساون',6,17],['بھادوں',7,17],['اسوج',8,17],['کتک',9,17],['مگھر',10,16],['پوہ',11,16]];
+const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());let best;for(const y of[t.getFullYear()-1,t.getFullYear()])for(const[n,m,d]of M){const st=Date.UTC(y,m,d);if(st<=today&&(!best||st>best[1]))best=[n,st]}
+return((today-best[1])/864e5+1)+' '+best[0]+' '+(t.getFullYear()+(today>=Date.UTC(t.getFullYear(),2,14)?57:56))}
+function times(){const h=new Date(Date.now()+adj()*864e5).toLocaleDateString('ur-PK-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+return`<div class="c">ہجری: ${h} <button onclick="setAdj(-1)">−1</button><button onclick="setAdj(1)">+1</button><br>بکرمی (تقریباً): ${desi()}</div><div class="c"><b>اوقاتِ نماز، مظفرگڑھ</b><br>${prayers().join('<br>')}</div>`}
+const BUILD=0;
+async function update(){if(!native()||!BUILD)return;try{const r=await(await fetch('https://api.github.com/repos/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest')).json();
+if(+r.tag_name.slice(1)>BUILD)$('header').insertAdjacentHTML('afterend',`<a class="b" href="${esc(r.assets[0].browser_download_url)}">نئی اپڈیٹ آئی ہے، ڈاؤن لوڈ کریں</a>`)}catch(e){}}
+async function restore(f){try{const v=JSON.parse(await f.text());if(!['members','programs','chanda','accounts'].every(k=>Array.isArray(v[k])))throw 0;
+if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
 function go(t){$('#m').onchange=null;t?list(t):home()}
 $('#nav').innerHTML=`<button onclick="go()">سرورق</button>`+Object.entries(T).map(([k,v])=>`<button onclick="go('${k}')">${v}</button>`).join('');
 $('#today').textContent=day(now());go();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+update();
+if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
