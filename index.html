@@ -1,16 +1,16 @@
 <!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دفاع ختم نبوتﷺمظفرگڑھ</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#8f1220">
+<title>دفاع ختم نبوتﷺمظفرگڑھ</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f5d3a">
 <style>
 body{margin:0;font-family:'Noto Nastaliq Urdu',serif;background:#f3f6f5;color:#15282b;line-height:2}
-header{background:#8f1220;color:#fff;padding:8px;display:flex;gap:10px;align-items:center;border-bottom:4px solid #c59a3d}
+header{background:#0f5d3a;color:#fff;padding:8px;display:flex;gap:10px;align-items:center;border-bottom:4px solid #c59a3d}
 header img{width:56px;height:56px;border-radius:50%}
-nav{display:flex;overflow-x:auto;background:#16525c;position:sticky;top:0;z-index:1}
+nav{display:flex;overflow-x:auto;background:#1d7a52;position:sticky;top:0;z-index:1}
 nav button{background:none;border:0;color:#fff;white-space:nowrap}
 main{padding:10px}.c{background:#fff;border-right:4px solid #c59a3d;padding:8px 12px;margin:8px 0;border-radius:6px}
-button,.b{font:inherit;background:#8f1220;color:#fff;border:0;border-radius:6px;padding:4px 12px;margin:3px;text-decoration:none;display:inline-block}
+button,.b{font:inherit;background:#0f5d3a;color:#fff;border:0;border-radius:6px;padding:4px 12px;margin:3px;text-decoration:none;display:inline-block}
 input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px}
 .p{position:relative;float:right;margin-left:10px}.p img{width:60px;height:60px;border-radius:50%;object-fit:cover}
-.p b{position:absolute;top:-4px;left:-4px;background:#16525c;color:#fff;border-radius:20px;padding:0 7px;font-size:12px}
+.p b{position:absolute;top:-4px;left:-4px;background:#1d7a52;color:#fff;border-radius:20px;padding:0 7px;font-size:12px}
 .c:after{content:"";display:block;clear:both}.w{color:#b00020}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div id="today"></div></div></header>
@@ -18,25 +18,28 @@ input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px}
 <script>
 const KEY='jamaat';let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){alert('ڈیٹا نہیں پڑھا جا سکا');throw e}
-D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[],literature:[]};D={units:[],literature:[],...D};
+D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[],literature:[],tasks:[],officers:[],documents:[]};D={units:[],literature:[],tasks:[],officers:[],documents:[],...D};
 const $=s=>document.querySelector(s),now=()=>new Date().toLocaleDateString('en-CA');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>d?new Date(d+'T00:00').toLocaleDateString('ur-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت',literature:'اشتہار و لٹریچر'};
+const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت',literature:'اشتہار و لٹریچر',tasks:'کام',officers:'عہدے دار',documents:'دستاویزات'};
 // field: key,label,type
 const S={
-members:[['name','نام'],['no','رکنیت نمبر'],['post','عہدہ'],['qaum','قوم / قبیلہ'],['unit','یونٹ','units'],['area','علاقہ'],['address','پتہ'],['location','لوکیشن','gps'],['phone','فون','tel'],['whatsapp','واٹس ایپ','tel'],['facebook','فیس بک لنک','url'],['tiktok','ٹک ٹاک لنک','url'],['fee','ماہانہ چندہ','number'],['joined','تاریخِ شمولیت','date'],['ref','کس نے شامل کروایا','members'],['photo','تصویر','file']],
-units:[['name','یونٹ کا نام'],['area','علاقہ'],['by','کس نے بنوایا','members']],
-programs:[['name','عنوان'],['kind','قسم',['اجلاس','جلسہ','تقریب']],['date','تاریخ','date'],['place','مقام'],['by','کس نے رکھوایا','members'],['ulema','علماء'],['note','تفصیل','area']],
+members:[['name','نام'],['father','والد کا نام'],['tehsil','تحصیل'],['state','حیثیت',['فعال','محفوظ شدہ']],['notes','اضافی نوٹ','area'],['no','رکنیت نمبر'],['post','عہدہ'],['qaum','قوم / قبیلہ'],['unit','یونٹ','units'],['area','علاقہ'],['address','پتہ'],['location','لوکیشن','gps'],['phone','فون','tel'],['whatsapp','واٹس ایپ','tel'],['facebook','فیس بک لنک','url'],['tiktok','ٹک ٹاک لنک','url'],['fee','ماہانہ چندہ','number'],['joined','تاریخِ شمولیت','date'],['ref','کس نے شامل کروایا','members'],['photo','تصویر','file']],
+units:[['name','یونٹ / حلقہ کا نام'],['tehsil','تحصیل'],['area','علاقہ'],['by','کس نے بنوایا','members']],
+programs:[['name','عنوان'],['tehsil','تحصیل'],['time','وقت','time'],['chair','صدارت'],['agenda','ایجنڈا','area'],['minutes','کارروائی','area'],['decisions','فیصلے','area'],['next','اگلا اجلاس','date'],['kind','قسم',['اجلاس','جلسہ','تقریب']],['date','تاریخ','date'],['place','مقام'],['by','کس نے رکھوایا','members'],['ulema','علماء'],['note','تفصیل','area']],
 mashwara:[['by','رکن','members'],['program','اجلاس','programs'],['note','مشورہ','area']],
-chanda:[['by','رکن','members'],['month','کس مہینے کا','month'],['amount','رقم','number'],['date','وصولی تاریخ','date']],
-accounts:[['kind','قسم',['آمد','خرچ']],['name','مد / تفصیل'],['amount','رقم','number'],['program','پروگرام','programs'],['date','تاریخ','date']],
+chanda:[['receipt','رسید نمبر'],['method','طریقۂ ادائیگی',['نقد','بینک','موبائل']],['by','رکن','members'],['month','کس مہینے کا','month'],['amount','رقم','number'],['date','وصولی تاریخ','date']],
+accounts:[['kind','قسم',['آمد','خرچ']],['receipt','رسید / واؤچر نمبر'],['method','طریقۂ ادائیگی',['نقد','بینک','موبائل']],['person','کس سے / کس کو'],['approved','منظوری دینے والا'],['name','مد / تفصیل'],['amount','رقم','number'],['program','پروگرام','programs'],['date','تاریخ','date']],
 history:[['name','عنوان'],['date','تاریخ','date'],['note','تفصیل','area']],
+tasks:[['name','کام کا نام'],['by','ذمہ دار','members'],['date','آخری تاریخ','date'],['priority','اہمیت',['عام','اہم','فوری']],['status','حالت',['نیا کام','جاری کام','مکمل کام','زیرِ التوا']],['note','تفصیل / رپورٹ','area']],
+officers:[['by','رکن','members'],['post','عہدہ'],['level','سطح',['ضلع','تحصیل','حلقہ']],['tehsil','تحصیل'],['date','تقرری','date'],['until','مدت ختم','date'],['note','ذمہ داریاں','area']],
+documents:[['name','عنوان'],['kind','قسم',['دستور','تقرری خط','کارروائی','قرارداد','خط و کتابت','مالی','دیگر']],['tehsil','تحصیل'],['date','تاریخ','date'],['link','فائل کا لنک','url'],['image','تصویر','file'],['note','تفصیل','area']],
 literature:[['name','عنوان'],['kind','قسم',['اشتہار','لٹریچر','اعلان']],['date','تاریخ','date'],['link','لنک','url'],['image','تصویر','file'],['note','تفصیل','area']]};
 const find=(t,id)=>D[t].find(x=>x.id==id),nm=(t,id)=>esc(find(t,id)?.name||'');
-const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
+const sum=a=>a.reduce((s,x)=>s+(x.cancel?0:+x.amount||0),0);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){alert('محفوظ نہیں ہوا، جگہ بھر گئی ہے');return false}}
-function missed(m){if(!+m.fee||!m.joined)return[];const r=[];let[y,n]=m.joined.split('-').map(Number);const end=now().slice(0,7);
+function missed(m){if(m.state=='محفوظ شدہ'||!+m.fee||!m.joined)return[];const r=[];let[y,n]=m.joined.split('-').map(Number);const end=now().slice(0,7);
 for(;;){const k=y+'-'+String(n).padStart(2,'0');if(k>end)break;
 if(sum(D.chanda.filter(c=>c.by==m.id&&c.month==k))<+m.fee)r.push(k);if(++n>12){n=1;y++}}return r}
 const link=(u,t)=>/^https?:\/\//i.test(u||'')?`<a class="b" ${native()?'':'target="_blank" rel="noopener"'} href="${esc(u)}">${t}</a>`:'';
@@ -47,16 +50,25 @@ h+=`<button onclick="show('${x.id}')">پروفائل</button>`+(w?link('https://
 else h=S[t].filter(f=>x[f[0]]&&f[2]!='file'&&f[0]!='link').map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='programs'||y=='units'?nm(y,x[k]):y=='date'?day(x[k]):esc(x[k])}</div>`).join('');
 if(t=='programs'){const a=sum(D.accounts.filter(r=>r.program==x.id&&r.kind=='آمد')),e=sum(D.accounts.filter(r=>r.program==x.id&&r.kind=='خرچ'));
 h+=`<div>آمد ${a} | خرچ ${e} | فرق ${a-e}</div><button onclick="attend('${x.id}')">حاضری (${(x.present||[]).length})</button>`}
-if(t=='literature')h+=(x.image?`<img style="max-width:100%" src="${esc(x.image)}">`:'')+link(x.link,'کھولیں');
+if(t=='literature'||t=='documents')h+=(x.image?`<img style="max-width:100%" src="${esc(x.image)}">`:'')+link(x.link,'کھولیں');
+if(x.cancel)h='<b class="w">منسوخ شدہ</b>'+h;
 return `<div class="c">${h}<button onclick="edit('${t}','${x.id}')">ترمیم</button></div>`}
+function remind(m,x){const w=(m.whatsapp||'').replace(/\D/g,'').replace(/^0/,'92');
+return w?'<br>'+link('https://wa.me/'+w+'?text='+encodeURIComponent('السلام علیکم '+m.name+'، آپ کا ماہانہ چندہ ان مہینوں کا باقی ہے: '+x.join('، ')+'۔ جزاک اللہ'),'یاد دہانی بھیجیں'):''}
+function dash(){const m=now().slice(0,7),cur=a=>a.filter(x=>(x.date||'').startsWith(m));
+const inc=sum(cur(D.chanda))+sum(cur(D.accounts.filter(a=>a.kind=='آمد'))),out=sum(cur(D.accounts.filter(a=>a.kind=='خرچ')));
+return[['members','نیا رکن'],['chanda','نیا چندہ'],['accounts','آمد / خرچ'],['programs','نیا اجلاس'],['literature','نئی اطلاع'],['tasks','نیا کام']].map(([t,l])=>`<button onclick="edit('${t}')">${l}</button>`).join('')+
+`<div class="c">فعال ارکان: ${D.members.filter(x=>x.state!='محفوظ شدہ').length}<br>اس ماہ آمدن: ${inc}<br>اس ماہ خرچ: ${out}<br>زیرِ تکمیل کام: ${D.tasks.filter(x=>x.status!='مکمل کام').length}</div>`}
 function home(){const inc=sum(D.chanda)+sum(D.accounts.filter(a=>a.kind=='آمد')),out=sum(D.accounts.filter(a=>a.kind=='خرچ'));
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date));
-$('#m').innerHTML=times()+`<button onclick="pdf('خلاصہ حساب')">PDF نکالیں</button><div class="c">کل آمد: ${inc}<br>کل چندہ (ماہانہ): ${sum(D.chanda)}<br>کل خرچ: ${out}<br><b>موجودہ رقم: ${inc-out}</b><br>ارکان: ${D.members.length}</div>
+const old=D.members.length&&Date.now()-(+localStorage.getItem('lastBackup')||0)>6048e5;
+$('#m').innerHTML=(old?'<div class="c w">ایک ہفتے سے بیک اپ نہیں لیا، نیچے سے بیک اپ لیں</div>':'')+times()+due()+dash()+`<button onclick="pdf('خلاصہ حساب')">PDF نکالیں</button><div class="c">کل آمد: ${inc}<br>کل چندہ (ماہانہ): ${sum(D.chanda)}<br>کل خرچ: ${out}<br><b>موجودہ رقم: ${inc-out}</b><br>ارکان: ${D.members.length}</div>
 <h3>آئندہ پروگرام</h3>${next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'}
-<h3>بقایا چندہ</h3>${D.members.map(m=>{const x=missed(m);return x.length?`<div class="c w">${esc(m.name)}: ${x.length} ماہ (${x.join('، ')})</div>`:''}).join('')||'کوئی بقایا نہیں'}
-<h3>بیک اپ</h3><button onclick="backup()">بیک اپ محفوظ کریں</button><label>بیک اپ واپس لائیں<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`}
-function list(t){$('#m').innerHTML=`<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
+<h3>بقایا چندہ</h3>${D.members.map(m=>{const x=missed(m);return x.length?`<div class="c w">${esc(m.name)}: ${x.length} ماہ (${x.join('، ')})${remind(m,x)}</div>`:''}).join('')||'کوئی بقایا نہیں'}
+<button onclick="setPin()">PIN لاک</button><h3>بیک اپ</h3><button onclick="backup()">بیک اپ محفوظ کریں</button><label>بیک اپ واپس لائیں<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`}
+function list(t){$('#m').innerHTML=`<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="excel('${t}')">ایکسل فہرست</button><button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
 function edit(t,id){const x=id?find(t,id):{joined:now(),date:now(),month:now().slice(0,7)};
+if(!id&&t=='members')x.no=String(Math.max(0,...D.members.map(m=>parseInt(m.no)||0))+1);
 $('#m').innerHTML=`<h3>${T[t]}</h3><form id="f">${S[t].map(([k,l,y='text'])=>{const v=esc(x[k]);let i;
 if(Array.isArray(y)||S[y]){const o=Array.isArray(y)?y.map(a=>[a,a]):D[y].map(a=>[a.id,a.name]);i=`<select name="${k}"><option value=""></option>${o.map(([a,b])=>`<option value="${esc(a)}" ${x[k]==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
 else if(y=='area')i=`<textarea name="${k}">${v}</textarea>`;
@@ -65,14 +77,16 @@ else if(y=='gps')i=`<input name="${k}" value="${v}"><button type="button" onclic
 else i=`<input name="${k}" type="${y}" value="${v}" ${k=='name'||k=='amount'?'required':''}>`;
 return `<label>${l}${y=='gps'?'</label>'+i:i+'</label>'}`}).join('')}<button>محفوظ کریں</button>${id?'<button type="button" id="del">حذف کریں</button>':''}</form>`;
 $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
+if(t=='members'&&v.no&&D.members.some(m=>m.id!=id&&m.no==v.no))return alert('یہ رکنیت نمبر پہلے سے موجود ہے');
+if(id&&(t=='chanda'||t=='accounts')){const{log=[],...old}=x;x.log=[...log,{...old,changed:new Date().toISOString()}]}
 if(id)Object.assign(x,v);else D[t].push({...v,id:Date.now().toString(36)});if(save())list(t)};
-if(id)$('#del').onclick=()=>{if(confirm('واقعی حذف کریں؟')){D[t]=D[t].filter(a=>a.id!=id);save();list(t)}}}
+if(id)$('#del').onclick=()=>{const money=t=='chanda'||t=='accounts';if(confirm(money?'یہ اندراج منسوخ کریں؟':'واقعی حذف کریں؟')){if(money)x.cancel=now();else D[t]=D[t].filter(a=>a.id!=id);save();list(t)}}}
 function photo(f,k){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),q=Math.min(1,(k=='photo'?300:700)/Math.max(i.width,i.height));c.width=i.width*q;c.height=i.height*q;
 c.getContext('2d').drawImage(i,0,0,c.width,c.height);$(`[name=${k}]`).value=c.toDataURL('image/jpeg',.65)};i.onerror=()=>alert('تصویر نہیں کھلی');i.src=URL.createObjectURL(f)}
 function gps(){navigator.geolocation.getCurrentPosition(p=>$('[name=location]').value=p.coords.latitude+','+p.coords.longitude,()=>alert('لوکیشن نہیں ملی'))}
 function show(id){const m=find('members',id),mine=t=>D[t].filter(a=>a.by==id);
 const pr=D.programs.filter(p=>(p.present||[]).includes(id)),added=D.members.filter(a=>a.ref==id);
-$('#m').innerHTML=`<button onclick="pdf('رکن کا ریکارڈ')">PDF نکالیں</button><div class="c">${S.members.filter(f=>m[f[0]]&&!['photo','facebook','tiktok'].includes(f[0])).map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='units'?nm(y,m[k]):esc(m[k])}</div>`).join('')}
+$('#m').innerHTML=`<button onclick="idCard('${id}')">رکنیت کارڈ</button><button onclick="pdf('رکن کا ریکارڈ')">PDF نکالیں</button><div class="c">${S.members.filter(f=>m[f[0]]&&!['photo','facebook','tiktok'].includes(f[0])).map(([k,l,y])=>`<div>${l}: ${y=='members'||y=='units'?nm(y,m[k]):esc(m[k])}</div>`).join('')}
 ${m.phone?`<a class="b" href="tel:${esc(m.phone)}">کال</a>`:''}${link(m.facebook,'فیس بک')}${link(m.tiktok,'ٹک ٹاک')}${m.location?link('https://maps.google.com/?q='+encodeURIComponent(m.location),'نقشہ'):''}</div>
 <div class="c">حاضریاں: ${pr.length}<br>${pr.map(p=>esc(p.name)+' ('+esc(p.date)+')').join('<br>')}</div>
 <div class="c">کل چندہ: ${sum(mine('chanda'))}<br><span class="w">بقایا ماہ: ${missed(m).join('، ')||'کوئی نہیں'}</span></div>
@@ -84,7 +98,10 @@ $('#m').onchange=e=>{if(e.target.type!='checkbox'||!e.target.value)return;p.pres
 const native=()=>!!window.Capacitor?.isNativePlatform();
 async function saveFile(name,b64,type){try{if(native()){const{Filesystem:F,Share:H}=Capacitor.Plugins;const r=await F.writeFile({path:name,data:b64,directory:'CACHE'});await H.share({files:[r.uri]})}
 else{const a=document.createElement('a');a.href='data:'+type+';base64,'+b64;a.download=name;a.click()}}catch(e){alert('فائل محفوظ یا شیئر نہیں ہوئی')}}
-function backup(){let b='';for(const c of new TextEncoder().encode(JSON.stringify(D)))b+=String.fromCharCode(c);saveFile('backup-'+now()+'.json',btoa(b),'application/json')}
+function backup(){localStorage.setItem('lastBackup',Date.now());let b='';for(const c of new TextEncoder().encode(JSON.stringify(D)))b+=String.fromCharCode(c);saveFile('backup-'+now()+'.json',btoa(b),'application/json')}
+function excel(t){const cols=S[t].filter(f=>f[2]!='file'),q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const rows=[[...cols.map(f=>f[1]),'منسوخی'],...D[t].map(x=>[...cols.map(([k,l,y])=>S[y]?find(y,x[k])?.name:x[k]),x.cancel])];
+let b='';for(const c of new TextEncoder().encode('\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')))b+=String.fromCharCode(c);saveFile(t+'-'+now()+'.csv',btoa(b),'text/csv')}
 function pdf(title){const lines=[title,now()];for(const e of $('#m').querySelectorAll('.c,h3'))if(!e.hidden){const c=e.cloneNode(true);c.querySelectorAll('button,a,.p,input[type=file]').forEach(n=>n.remove());
 c.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));c.querySelectorAll('div').forEach(n=>n.append('\n'));const k=e.querySelector('input[type=checkbox]');lines.push(...c.textContent.split('\n').filter(v=>v.trim()).map(v=>(k?(k.checked?'✔ ':'✘ '):'')+v),'')}
 const cv=document.createElement('canvas');cv.width=1240;cv.height=1754;const g=cv.getContext('2d'),pages=[];let y;
@@ -117,10 +134,33 @@ const BUILD=0;
 async function update(){if(!native()||!BUILD)return;try{const r=await(await fetch('https://api.github.com/repos/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest')).json();
 if(+r.tag_name.slice(1)>BUILD)$('header').insertAdjacentHTML('afterend',`<a class="b" href="${esc(r.assets[0].browser_download_url)}">نئی اپڈیٹ آئی ہے، ڈاؤن لوڈ کریں</a>`)}catch(e){}}
 async function restore(f){try{const v=JSON.parse(await f.text());if(!['members','programs','chanda','accounts'].every(k=>Array.isArray(v[k])))throw 0;
-if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
+if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],tasks:[],officers:[],documents:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
+const page=h=>{$('#m').onchange=null;$('#m').innerHTML=h};
+const box=(h,l)=>`<h3>${h}</h3><div class="c">${l.join('<br>')||'—'}</div>`;
+function group(a,key){const r={};for(const x of a){const k=key(x)||'درج نہیں';(r[k]=r[k]||[]).push(x)}return Object.entries(r)}
+function report(y=now().slice(0,4)){const live=a=>a.filter(x=>!x.cancel),money=[...live(D.chanda).map(x=>({...x,kind:'آمد',name:'ماہانہ چندہ'})),...live(D.accounts)];
+const line=a=>{const i=sum(a.filter(x=>x.kind=='آمد')),o=sum(a.filter(x=>x.kind=='خرچ'));return`آمد ${i}، خرچ ${o}، فرق ${i-o}`},yr=money.filter(x=>(x.date||'').startsWith(y));
+const teh=[...new Set([...D.members,...D.units,...D.officers,...D.programs].map(x=>(x.tehsil||'').trim()).filter(Boolean))];
+page(`<button onclick="pdf('رپورٹ ${esc(y)}')">PDF نکالیں</button><input type="number" value="${esc(y)}" onchange="report(this.value)">`+
+box('سالانہ '+esc(y),[line(yr)])+box('ماہانہ',group(yr,x=>x.date.slice(0,7)).sort().map(([k,a])=>k+': '+line(a)))+
+box('مد کے لحاظ سے',group(yr,x=>x.name).map(([k,a])=>esc(k)+': '+line(a)))+
+box('کل بیلنس بلحاظ طریقہ',group(money,x=>x.method).map(([k,a])=>esc(k)+': '+(sum(a.filter(x=>x.kind=='آمد'))-sum(a.filter(x=>x.kind=='خرچ')))))+
+teh.map(t=>{const f=a=>a.filter(x=>(x.tehsil||'').trim()==t);return box('تحصیل '+esc(t),[`ارکان: ${f(D.members).length}`,`پروگرام: ${f(D.programs).length}`,...f(D.officers).map(o=>esc(o.post)+': '+nm('members',o.by)),...f(D.units).map(u=>'حلقہ '+esc(u.name)+': '+D.members.filter(m=>m.unit==u.id).length+' ارکان')])}).join('')+
+box('ضلعی عہدے دار',D.officers.filter(o=>o.level=='ضلع').map(o=>esc(o.post)+': '+nm('members',o.by))))}
+function search(){page('<input id="q" placeholder="تمام ریکارڈ میں تلاش"><div id="res"></div>');$('#q').oninput=e=>{const v=e.target.value.trim();
+$('#res').innerHTML=v?Object.keys(T).flatMap(t=>D[t].filter(x=>S[t].some(([k,l,y])=>y!='file'&&String((S[y]?find(y,x[k])?.name:x[k])||'').includes(v))).map(x=>`<h3>${T[t]}</h3>`+card(t,x))).join(''):''}}
+function idCard(id){const m=find('members',id),c=document.createElement('canvas');c.width=1000;c.height=600;const g=c.getContext('2d');
+const draw=img=>{g.fillStyle='#fff';g.fillRect(0,0,1000,600);g.fillStyle='#0f5d3a';g.fillRect(0,0,1000,120);g.direction='rtl';g.textAlign='right';g.fillStyle='#fff';g.font='42px serif';g.fillText($('header b').textContent,960,80);
+g.fillStyle='#000';g.font='34px serif';['نام: '+m.name,'ولدیت: '+(m.father||''),'رکنیت نمبر: '+(m.no||''),'عہدہ: '+(m.post||''),'تحصیل: '+(m.tehsil||''),'شمولیت: '+(m.joined||'')].forEach((t,i)=>g.fillText(t,950,190+i*70));
+if(img)g.drawImage(img,50,170,260,260);saveFile('card-'+(m.no||id)+'.png',c.toDataURL().split(',')[1],'image/png')};
+if(m.photo){const i=new Image();i.onload=()=>draw(i);i.onerror=()=>draw();i.src=m.photo}else draw()}
+function due(){const lim=new Date(Date.now()+3*864e5).toLocaleDateString('en-CA');
+return D.tasks.filter(t=>t.status!='مکمل کام'&&t.date&&t.date<=lim).map(t=>`<div class="c w">یاد دہانی: ${esc(t.name)} (${esc(t.date)})</div>`).join('')}
+function setPin(){const p=prompt('نیا PIN لکھیں (خالی چھوڑیں تو لاک ختم)');if(p!==null){localStorage.setItem('pin',p);alert(p?'PIN لگ گیا، اسے یاد رکھیں':'لاک ختم')}}
+function unlock(){const p=localStorage.getItem('pin');if(!p||prompt('PIN درج کریں')===p){$('#nav').hidden=false;go()}else{$('#nav').hidden=true;page('<button onclick="unlock()">ایپ کھولیں</button>')}}
 function go(t){$('#m').onchange=null;t?list(t):home()}
-$('#nav').innerHTML=`<button onclick="go()">سرورق</button>`+Object.entries(T).map(([k,v])=>`<button onclick="go('${k}')">${v}</button>`).join('');
-$('#today').textContent=day(now());go();
+$('#nav').innerHTML=`<button onclick="go()">سرورق</button>`+Object.entries(T).map(([k,v])=>`<button onclick="go('${k}')">${v}</button>`).join('')+'<button onclick="page(\'\');report()">رپورٹ</button><button onclick="search()">تلاش</button>';
+$('#today').textContent=day(now());unlock();
 update();
 if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
