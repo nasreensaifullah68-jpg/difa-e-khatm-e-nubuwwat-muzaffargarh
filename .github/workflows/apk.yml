@@ -15,22 +15,25 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Build
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+          KP: ${{ secrets.KEY_PASS }}
         run: |
           mkdir www
           cp index.html manifest.json sw.js icon-*.png www/
+          sed -i "s/const BUILD=0;/const BUILD=${{ github.run_number }};/" www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
           npx cap init "دفاع ختم نبوتﷺمظفرگڑھ" pk.difa.khatmenubuwwat --web-dir www
           npx cap add android
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' $M
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for f in $R/mipmap-*/ic_launcher*.png; do cp icon-512.png "$f"; done
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../jamaat.apk
+          (cd android && chmod +x gradlew && ./gradlew assembleDebug)
+          echo "$KS" | base64 -d > /tmp/k.p12
+          S=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner
+          $S sign --ks /tmp/k.p12 --ks-pass env:KP --out jamaat.apk android/app/build/outputs/apk/debug/app-debug.apk
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
