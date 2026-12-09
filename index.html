@@ -12,8 +12,16 @@ input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:4px}
 .p{position:relative;float:right;margin-left:10px}.p img{width:60px;height:60px;border-radius:50%;object-fit:cover}
 .p b{position:absolute;top:-4px;left:-4px;background:#1d7a52;color:#fff;border-radius:20px;padding:0 7px;font-size:12px}
 .c:after{content:"";display:block;clear:both}.w{color:#b00020}
+
+body{background:#faf6ea;padding-bottom:76px;touch-action:manipulation}
+header{background:linear-gradient(135deg,#073b27,#0f5d3a);border-radius:0 0 22px 22px}header .g{margin-right:auto}header button{background:none;font-size:22px}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#073b27;justify-content:space-around;border-top:3px solid #c59a3d}
+.c{background:#fffdf6;border:1px solid #d8bd78;border-radius:14px}.dark{background:#0f5d3a;color:#fff;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{background:#fffdf6;color:#073b27;border:1px solid #c59a3d;border-radius:14px;margin:0;padding:10px}
+.dates{display:flex;justify-content:space-around;text-align:center;font-size:14px}.ar{font-size:24px;text-align:center}
+.ring{width:230px;height:230px;border-radius:50%;margin:10px auto;display:block;border:0;padding:14px}.ring span{display:flex;height:100%;border-radius:50%;background:#fffdf6;color:#073b27;align-items:center;justify-content:center;font-size:36px}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div id="today"></div></div></header>
+<header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div>ضلع مظفرگڑھ، پاکستان</div><div id="today" hidden></div></div><span class="g"><button aria-label="اطلاعات" onclick="list('literature')">🔔</button><button aria-label="سیٹنگز" onclick="office()">⚙️</button></span></header>
 <nav id="nav"></nav><main id="m"></main>
 <script>
 const KEY='jamaat';let D;
@@ -59,7 +67,7 @@ function dash(){const m=now().slice(0,7),cur=a=>a.filter(x=>(x.date||'').startsW
 const inc=sum(cur(D.chanda))+sum(cur(D.accounts.filter(a=>a.kind=='آمد'))),out=sum(cur(D.accounts.filter(a=>a.kind=='خرچ')));
 return[['members','نیا رکن'],['chanda','نیا چندہ'],['accounts','آمد / خرچ'],['programs','نیا اجلاس'],['literature','نئی اطلاع'],['tasks','نیا کام']].map(([t,l])=>`<button onclick="edit('${t}')">${l}</button>`).join('')+
 `<div class="c">فعال ارکان: ${D.members.filter(x=>x.state!='محفوظ شدہ').length}<br>اس ماہ آمدن: ${inc}<br>اس ماہ خرچ: ${out}<br>زیرِ تکمیل کام: ${D.tasks.filter(x=>x.status!='مکمل کام').length}</div>`}
-function home(){const inc=sum(D.chanda)+sum(D.accounts.filter(a=>a.kind=='آمد')),out=sum(D.accounts.filter(a=>a.kind=='خرچ'));
+function office(){const inc=sum(D.chanda)+sum(D.accounts.filter(a=>a.kind=='آمد')),out=sum(D.accounts.filter(a=>a.kind=='خرچ'));
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date));
 const old=D.members.length&&Date.now()-(+localStorage.getItem('lastBackup')||0)>6048e5;
 $('#m').innerHTML=(old?'<div class="c w">ایک ہفتے سے بیک اپ نہیں لیا، نیچے سے بیک اپ لیں</div>':'')+times()+due()+dash()+`<button onclick="pdf('خلاصہ حساب')">PDF نکالیں</button><div class="c">کل آمد: ${inc}<br>کل چندہ (ماہانہ): ${sum(D.chanda)}<br>کل خرچ: ${out}<br><b>موجودہ رقم: ${inc-out}</b><br>ارکان: ${D.members.length}</div>
@@ -158,8 +166,33 @@ function due(){const lim=new Date(Date.now()+3*864e5).toLocaleDateString('en-CA'
 return D.tasks.filter(t=>t.status!='مکمل کام'&&t.date&&t.date<=lim).map(t=>`<div class="c w">یاد دہانی: ${esc(t.name)} (${esc(t.date)})</div>`).join('')}
 function setPin(){const p=prompt('نیا PIN لکھیں (خالی چھوڑیں تو لاک ختم)');if(p!==null){localStorage.setItem('pin',p);alert(p?'PIN لگ گیا، اسے یاد رکھیں':'لاک ختم')}}
 function unlock(){const p=localStorage.getItem('pin');if(!p||prompt('PIN درج کریں')===p){$('#nav').hidden=false;go()}else{$('#nav').hidden=true;page('<button onclick="unlock()">ایپ کھولیں</button>')}}
+const DUROOD='اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَّعَلٰى اٰلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلٰى إِبْرَاهِيْمَ وَعَلٰى اٰلِ إِبْرَاهِيْمَ إِنَّكَ حَمِيْدٌ مَّجِيْدٌ، اَللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَّعَلٰى اٰلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلٰى إِبْرَاهِيْمَ وَعَلٰى اٰلِ إِبْرَاهِيْمَ إِنَّكَ حَمِيْدٌ مَّجِيْدٌ';
+// id, title, arabic, meaning, target, reference
+const Z=[['s','تسبیح','سُبْحَانَ اللّٰهِ','اللہ پاک ہے',33],['h','تحمید','اَلْحَمْدُ لِلّٰهِ','تمام تعریفیں اللہ کے لیے ہیں',33],['a','تکبیر','اَللّٰهُ أَكْبَرُ','اللہ سب سے بڑا ہے',33],['l','تہلیل','لَا إِلٰهَ إِلَّا اللّٰهُ','اللہ کے سوا کوئی معبود نہیں',100],['d','درود شریف',DUROOD,'اے اللہ! محمد ﷺ اور آلِ محمد پر رحمت اور برکت نازل فرما',100],
+['m','صبح و شام','سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ','اللہ اپنی تعریف کے ساتھ پاک ہے',100,'صحیح مسلم 2692'],['w','جاگنے کی دعا','اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ','تعریف اللہ کی جس نے ہمیں موت (نیند) کے بعد زندہ کیا، اور اسی کی طرف اٹھنا ہے',1,'صحیح بخاری 6312'],
+['n','سونے کی دعا','بِاسْمِكَ اللّٰهُمَّ أَمُوْتُ وَأَحْيَا','اے اللہ! تیرے نام سے مرتا اور جیتا ہوں',1,'صحیح بخاری 6324'],['k','کھانے سے پہلے','بِسْمِ اللّٰهِ','اللہ کے نام سے',1,'صحیح بخاری 5376'],['i','استغفار','أَسْتَغْفِرُ اللّٰهَ وَأَتُوْبُ إِلَيْهِ','میں اللہ سے بخشش مانگتا اور اسی کی طرف رجوع کرتا ہوں',100,'صحیح بخاری 6307']];
+const tb=()=>D.tasbih||(D.tasbih={c:{},day:{},goal:{}});
+const goal=z=>tb().goal[z[0]]||z[4];
+function zikr(i){const z=Z[i],t=tb(),n=t.c[z[0]]||0,g=goal(z),per=Math.min(100,n/g*100);let hist='';
+if(z[0]=='d'){const days=[...Array(7)].map((_,k)=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA')),m=now().slice(0,7);
+hist=box('درود کا ریکارڈ',[...days.map(d=>d+': '+(t.day[d]||0)),'اس ماہ: '+Object.entries(t.day).filter(([d])=>d.startsWith(m)).reduce((a,[,v])=>a+v,0)])}
+page(`<div class="c"><div class="ar">${z[2]}</div><div>${z[3]}</div><small>${z[5]||''}</small></div><button class="ring" style="background:conic-gradient(#c59a3d ${per}%,#e9dfc2 0)" onclick="tap(${i},1)"><span>${n} / ${g}</span></button>
+<div class="dark c">${n>=g?'ماشاءاللہ، ہدف مکمل':'باقی: '+(g-n)}</div><button onclick="tap(${i},-1)">واپس</button><button onclick="clearZ(${i})">دوبارہ شروع</button><button onclick="setGoal(${i})">ہدف</button><button onclick="zikr(${(i+1)%Z.length})">اگلا ذکر</button>${hist}`)}
+function tap(i,v){const z=Z[i],t=tb(),n=t.c[z[0]]||0;if(n+v<0)return;t.c[z[0]]=n+v;if(z[0]=='d')t.day[now()]=Math.max(0,(t.day[now()]||0)+v);save();if(v>0&&n+v==goal(z))navigator.vibrate?.(200);zikr(i)}
+function clearZ(i){if(confirm('گنتی صفر کریں؟')){tb().c[Z[i][0]]=0;save();zikr(i)}}
+function setGoal(i){const v=parseInt(prompt('نیا ہدف',goal(Z[i])));if(v>0){tb().goal[Z[i][0]]=v;save();zikr(i)}}
+function azkar(){page('<div class="grid">'+Z.map((z,i)=>`<button onclick="zikr(${i})">${z[1]}<br><small>${tb().c[z[0]]||0} / ${goal(z)}</small></button>`).join('')+'</div>')}
+function qibla(){const R=Math.PI/180,a=30.07*R,b=21.4225*R,d=(39.8262-71.19)*R;return Math.round((Math.atan2(Math.sin(d),Math.cos(a)*Math.tan(b)-Math.sin(a)*Math.cos(d))/R+360)%360)}
+function namaz(){page(times()+`<div class="c dark">قبلہ رخ: شمال سے گھڑی کی سمت ${qibla()}°<br>(مظفرگڑھ سے، قطب نما سے ملائیں)<div style="font-size:60px;transform:rotate(${qibla()}deg)">⬆</div><small>اوپر کی سمت کو شمال سمجھیں</small></div>`)}
+function quran(){page([['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِيْنَ','اور ہم نے آپ کو تمام جہانوں کے لیے رحمت ہی بنا کر بھیجا','الانبیاء 21:107'],['مَا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِّن رِّجَالِكُمْ وَلٰكِن رَّسُوْلَ اللّٰهِ وَخَاتَمَ النَّبِيِّيْنَ','محمد ﷺ تمہارے مردوں میں سے کسی کے باپ نہیں، بلکہ اللہ کے رسول اور خاتم النبیین ہیں','الاحزاب 33:40'],['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ','اعمال کا دارومدار نیتوں پر ہے','صحیح بخاری 1']].map(([x,m,r])=>`<div class="c"><div class="ar">${x}</div>${m}<br><small>${r}</small></div>`).join(''))}
+function home(){const h=new Date(Date.now()+adj()*864e5).toLocaleDateString('ur-PK-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+page(`<div class="c dates"><div>${day(now())}</div><div>${h}</div><div>${desi()}</div></div><div class="c dark"><div class="ar">وَخَاتَمَ النَّبِيِّيْنَ</div>سورۃ الاحزاب 33:40</div><div class="grid">`+
+[['quran()','📖 آیات و حدیث'],['namaz()','🕌 نماز و قبلہ'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
+'</div><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
+function more(){page('<div class="grid">'+Object.entries(T).map(([k,v])=>`<button onclick="list('${k}')">${v}</button>`).join('')+'<button onclick="report()">رپورٹ</button><button onclick="search()">تلاش</button><button onclick="office()">حساب، بیک اپ، PIN</button></div>')}
 function go(t){$('#m').onchange=null;t?list(t):home()}
-$('#nav').innerHTML=`<button onclick="go()">سرورق</button>`+Object.entries(T).map(([k,v])=>`<button onclick="go('${k}')">${v}</button>`).join('')+'<button onclick="page(\'\');report()">رپورٹ</button><button onclick="search()">تلاش</button>';
+$('#nav').innerHTML=[['home()','🏠<br>ہوم'],['azkar()','🤲<br>اذکار'],['zikr(0)','📿<br>تسبیح'],["list('programs')",'🗓<br>پروگرام'],['more()','⋯<br>مزید']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('');
 $('#today').textContent=day(now());unlock();
 update();
 if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
