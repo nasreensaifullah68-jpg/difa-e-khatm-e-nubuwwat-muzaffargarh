@@ -29,13 +29,14 @@ nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#073b27;justify-c
 <nav id="nav"></nav><main id="m"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
 <script>
+window.onerror=(m,u,l)=>{let e=document.getElementById('err');if(!e){e=document.createElement('div');e.id='err';e.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#b71c1c;color:#fff;padding:4px;direction:ltr;font-size:12px';document.body.append(e)}e.textContent='خرابی: '+m+' (line '+l+')'};
 const KEY='jamaat';let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){alert('ڈیٹا نہیں پڑھا جا سکا');throw e}
-D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[],literature:[],tasks:[],officers:[],documents:[],library:[]};D={library:[],units:[],literature:[],tasks:[],officers:[],documents:[],...D};
+D=D||{members:[],units:[],programs:[],mashwara:[],chanda:[],accounts:[],history:[],literature:[],tasks:[],officers:[],documents:[],library:[],events:[]};D={events:[],library:[],units:[],literature:[],tasks:[],officers:[],documents:[],...D};
 const $=s=>document.querySelector(s),now=()=>new Date().toLocaleDateString('en-CA');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>d?new Date(d+'T00:00').toLocaleDateString('ur-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت',literature:'اشتہار و لٹریچر',tasks:'کام',officers:'عہدے دار',documents:'دستاویزات',library:'لائبریری'};
+const T={members:'ارکان',units:'یونٹ',programs:'پروگرام',mashwara:'مشورے',chanda:'چندہ',accounts:'آمد و خرچ',history:'تاریخِ جماعت',literature:'اشتہار و لٹریچر',tasks:'کام',officers:'عہدے دار',documents:'دستاویزات',library:'لائبریری',events:'تاریخی واقعات'};
 // field: key,label,type
 const S={
 members:[['name','نام'],['father','والد کا نام'],['tehsil','تحصیل'],['state','حیثیت',['فعال','محفوظ شدہ']],['notes','اضافی نوٹ','area'],['no','رکنیت نمبر'],['post','حیثیت / عہدہ',['رکن','سرپرست','امیر','نائب امیر','صدر','نائب صدر','ناظمِ اعلیٰ','ناظم','نائب ناظم','جنرل سیکرٹری','ناظمِ مالیات','ناظمِ نشر و اشاعت','ناظمِ شعبہ','مبلغ','کارکن']],['dept','شعبہ',['تنظیم','تبلیغ','مالیات','نشر و اشاعت','تعلیم و تربیت','قانونی امور','نوجوان','سوشل میڈیا']],['cnic','شناختی کارڈ نمبر'],['qaum','قوم / قبیلہ'],['unit','یونٹ','units'],['area','علاقہ'],['address','پتہ'],['location','لوکیشن','gps'],['phone','فون','tel'],['whatsapp','واٹس ایپ','tel'],['facebook','فیس بک لنک','url'],['tiktok','ٹک ٹاک لنک','url'],['fee','ماہانہ چندہ','number'],['joined','تاریخِ شمولیت','date'],['ref','کس نے شامل کروایا (رکن)','members'],['refName','شامل کروانے والا (اگر رکن نہیں)'],['photo','تصویر','file']],
@@ -48,6 +49,7 @@ history:[['name','عنوان'],['date','تاریخ','date'],['note','تفصیل'
 tasks:[['name','کام کا نام'],['by','ذمہ دار','members'],['date','آخری تاریخ','date'],['priority','اہمیت',['عام','اہم','فوری']],['status','حالت',['نیا کام','جاری کام','مکمل کام','زیرِ التوا']],['note','تفصیل / رپورٹ','area']],
 officers:[['by','رکن','members'],['post','عہدہ'],['level','سطح',['ضلع','تحصیل','حلقہ']],['tehsil','تحصیل'],['date','تقرری','date'],['until','مدت ختم','date'],['note','ذمہ داریاں','area']],
 documents:[['name','عنوان'],['kind','قسم',['دستور','تقرری خط','کارروائی','قرارداد','خط و کتابت','مالی','دیگر']],['tehsil','تحصیل'],['date','تاریخ','date'],['link','فائل کا لنک','url'],['image','تصویر','file'],['note','تفصیل','area']],
+events:[['name','واقعہ'],['cal','تقویم',['ہجری','عیسوی']],['month','مہینہ (نمبر 1-12)','number'],['day','دن (تاریخ)','number'],['note','تفصیل','area']],
 library:[['name','کتاب کا نام'],['kind','شعبہ',['قرآن و تفسیر','حدیث','سیرت','ختمِ نبوت','فقہ','دیگر']],['author','مصنف / مترجم'],['link','کتاب کا لنک','url'],['note','تعارف','area']],
 literature:[['name','عنوان'],['kind','قسم',['اشتہار','لٹریچر','اعلان']],['date','تاریخ','date'],['link','لنک','url'],['image','تصویر','file'],['note','تفصیل','area']]};
 const find=(t,id)=>D[t].find(x=>x.id==id),nm=(t,id)=>esc(find(t,id)?.name||'');
@@ -81,17 +83,17 @@ $('#m').innerHTML=(old?'<div class="c w">ایک ہفتے سے بیک اپ نہی
 <h3>آئندہ پروگرام</h3>${next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'}
 <h3>بقایا چندہ</h3>${D.members.map(m=>{const x=missed(m);return x.length?`<div class="c w">${esc(m.name)}: ${x.length} ماہ (${x.join('، ')})${remind(m,x)}</div>`:''}).join('')||'کوئی بقایا نہیں'}
 <button onclick="setPin()">PIN لاک</button><h3>بیک اپ</h3><button onclick="backup()">بیک اپ محفوظ کریں</button><label>بیک اپ واپس لائیں<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`}
-function list(t){$('#m').innerHTML=`<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="excel('${t}')">ایکسل فہرست</button><button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
+function list(t){$('#m').innerHTML=`${D[t].length?'':'<div class="c">ابھی کوئی اندراج نہیں۔ نیچے دیے بٹن سے پہلا اندراج شامل کریں۔</div>'}<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="excel('${t}')">ایکسل فہرست</button><button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
 function edit(t,id){const x=id?find(t,id):{joined:now(),date:now(),month:now().slice(0,7)};
 if(!id&&t=='members')x.no=String(Math.max(0,...D.members.map(m=>parseInt(m.no)||0))+1);
 $('#m').innerHTML=`<h3>${T[t]}</h3><form id="f">${S[t].map(([k,l,y='text'])=>{const v=esc(x[k]);let i;
-if(Array.isArray(y)||S[y]){const o=y=='members'&&k=='ref'?D.members.filter(a=>a.id!=x.id).map(a=>[a.id,(a.no||'')+' - '+a.name]):Array.isArray(y)?[...new Set([...y,...(x[k]?[x[k]]:[])])].map(a=>[a,a]):D[y].map(a=>[a.id,a.name]);i=`<select name="${k}"><option value=""></option>${o.map(([a,b])=>`<option value="${esc(a)}" ${x[k]==a?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
+if(Array.isArray(y)||S[y]){const o=y=='members'&&k=='ref'?D.members.filter(a=>a.id!=x.id).map(a=>[a.id,(a.no||'')+' - '+a.name]):Array.isArray(y)?[...new Set([...y,...(x[k]?[x[k]]:[])])].map(a=>[a,a]):D[y].map(a=>[a.id,a.name]);i=`<select name="${k}"><option value="">— منتخب کریں —</option>${o.map(([a,b])=>`<option value="${esc(a)}" ${x[k]==a||(!id&&Array.isArray(y)&&['status','priority','kind','method','state'].includes(k)&&a==y[0])?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
 else if(y=='area')i=`<textarea name="${k}">${v}</textarea>`;
 else if(y=='file')i=`<input type="file" accept="image/*" onchange="pickPhoto(this.files[0],'${k}')"><input type="hidden" name="${k}" value="${v}"><img id="pv-${k}" src="${v}" ${v?'':'hidden'} style="width:110px">`;
 else if(y=='gps')i=`<input name="${k}" value="${v}"><button type="button" onclick="gps()">موجودہ لوکیشن لیں</button>`;
 else i=`<input name="${k}" type="${y}" value="${v}" ${k=='name'||k=='amount'?'required':''}>`;
 if(k=='unit')i+=`<button type="button" onclick="addUnit()">+ نیا یونٹ</button>`;
-if(k=='ref'&&!D.members.length)i+='<small>پہلا رکن محفوظ کرنے کے بعد یہاں نام آئیں گے</small>';
+if(S[y]&&y!='units'&&!D[y].length)i+=`<small>پہلے ${T[y]||'اندراج'} شامل کریں، پھر یہاں نام آئیں گے</small>`;
 return `<label>${l}${y=='gps'?'</label>'+i:i+'</label>'}`}).join('')}<button>محفوظ کریں</button>${id?'<button type="button" id="del">حذف کریں</button>':''}</form>`;
 $('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));
 if(t=='members'&&v.cnic){v.cnic=v.cnic.replace(/\D/g,'');if(v.cnic.length!=13)return alert('شناختی کارڈ نمبر 13 ہندسوں کا لکھیں');if(D.members.some(m=>m.id!=id&&m.cnic==v.cnic))return alert('اس شناختی کارڈ والا رکن پہلے سے موجود ہے')}
@@ -162,12 +164,12 @@ function times(){const h=new Date(Date.now()+adj()*864e5).toLocaleDateString('ur
 return`<div class="c">ہجری: ${hijS(new Date())} <button onclick="setAdj(-1)">−1</button><button onclick="setAdj(1)">+1</button><br>بکرمی (تقریباً): ${desi()}</div><div class="c"><b>اوقاتِ نماز، مظفرگڑھ</b><br>${prayers().join('<br>')}</div>`}
 const BUILD=0;
 if(localStorage.getItem('build')!=BUILD){try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem('jamaat_snap',r)}catch(e){}localStorage.setItem('build',BUILD)}
-async function update(){if(!native()||!BUILD)return;try{const r=await(await fetch('https://api.github.com/repos/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest')).json();
-if(+r.tag_name.slice(1)>BUILD)$('header').insertAdjacentHTML('afterend',`<a class="b" href="${esc(r.assets[0].browser_download_url)}">نئی اپڈیٹ آئی ہے، ڈاؤن لوڈ کریں</a>`)}catch(e){}}
+async function update(){if(!native()||!BUILD)return;try{const r=await(await fetch('https://api.github.com/repos/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest',{cache:'no-store'})).json();
+if(+r.tag_name.slice(1)>BUILD)document.body.insertAdjacentHTML('beforeend',`<div id="upd" style="position:fixed;inset:0;z-index:100;background:#073b27;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center"><div style="font-size:26px">نئی اپڈیٹ ضروری ہے</div><div>آپ کا موجودہ ڈیٹا محفوظ رہے گا۔ اپڈیٹ ڈاؤن لوڈ کر کے انسٹال کریں، پھر ایپ دوبارہ کھولیں۔</div><a class="b" style="background:#c59a3d;color:#000;font-size:20px" href="${esc(r.assets[0].browser_download_url)}">اپڈیٹ کریں</a></div>`)}catch(e){}}
 async function restore(f){try{const v=JSON.parse(await f.text());if(!['members','programs','chanda','accounts'].every(k=>Array.isArray(v[k])))throw 0;
-if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],tasks:[],officers:[],documents:[],library:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
+if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],tasks:[],officers:[],documents:[],library:[],events:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
 let FT;const page=h=>{clearInterval(FT);$('#m').onchange=null;$('#m').innerHTML=h};
-const box=(h,l)=>`<h3>${h}</h3><div class="c">${l.join('<br>')||'—'}</div>`;
+const box=(h,l)=>`<h3>${h}</h3><div class="c">${l.join('<br>')||'<small>ابھی کوئی ریکارڈ موجود نہیں</small>'}</div>`;
 function group(a,key){const r={};for(const x of a){const k=key(x)||'درج نہیں';(r[k]=r[k]||[]).push(x)}return Object.entries(r)}
 function report(y=now().slice(0,4)){const live=a=>a.filter(x=>!x.cancel),money=[...live(D.chanda).map(x=>({...x,kind:'آمد',name:'ماہانہ چندہ'})),...live(D.accounts)];
 const line=a=>{const i=sum(a.filter(x=>x.kind=='آمد')),o=sum(a.filter(x=>x.kind=='خرچ'));return`آمد ${i}، خرچ ${o}، فرق ${i-o}`},yr=money.filter(x=>(x.date||'').startsWith(y));
@@ -209,8 +211,12 @@ function qibla(){const R=Math.PI/180,a=30.07*R,b=21.4225*R,d=(39.8262-71.19)*R;r
 function namaz(){page(times()+`<div class="c dark">قبلہ رخ: شمال سے گھڑی کی سمت ${qibla()}°<br>(مظفرگڑھ سے، قطب نما سے ملائیں)<div style="font-size:60px;transform:rotate(${qibla()}deg)">⬆</div><small>اوپر کی سمت کو شمال سمجھیں</small></div>`)}
 function quran(){page([['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِيْنَ','اور ہم نے آپ کو تمام جہانوں کے لیے رحمت ہی بنا کر بھیجا','الانبیاء 21:107'],['مَا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِّن رِّجَالِكُمْ وَلٰكِن رَّسُوْلَ اللّٰهِ وَخَاتَمَ النَّبِيِّيْنَ','محمد ﷺ تمہارے مردوں میں سے کسی کے باپ نہیں، بلکہ اللہ کے رسول اور خاتم النبیین ہیں','الاحزاب 33:40'],['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ','اعمال کا دارومدار نیتوں پر ہے','صحیح بخاری 1']].map(([x,m,r])=>`<div class="c"><div class="ar">${x}</div>${m}<br><small>${r}</small></div>`).join(''))}
 function dateCard(){const t=new Date();return`<div class="c" style="text-align:center"><b style="font-size:24px;color:#0f5d3a">آج: ${t.toLocaleDateString('ur-PK',{weekday:'long'})}</b><div class="dark c" style="font-size:21px">ہجری: ${hijS(t)}</div><div>عیسوی: ${gregS(t)}</div><div>بکرمی: ${desi(t)} ب</div></div>`}
-function flipCard(){const t=new Date(),S=[['#0f5d3a','ہجری',hijS(t)],['#b71c1c','عیسوی',gregS(t)],['#1565c0','بکرمی',desi(t)+' ب'],['#073b27','آج کا دن',t.toLocaleDateString('ur-PK',{weekday:'long'})]];let i=0;
-const show=()=>{const e=$('#flip');if(!e)return clearInterval(FT);const[c,l,v]=S[i++%4];e.innerHTML=`<div style="background:${c}"><small>${l}</small><b>${v}</b></div>`};FT=setInterval(show,3500);setTimeout(show,0);return'<div class="flip" id="flip" style="min-height:90px"></div>'}
+const EV=[['h',1,1,'یکم محرم: نیا اسلامی سال'],['h',1,10,'10 محرم: یومِ عاشورا، شہادتِ سیدنا حسین رضی اللہ عنہ (61ھ)'],['h',3,12,'12 ربیع الاول: یومِ ولادتِ رسول ﷺ (مشہور قول)'],['h',7,27,'27 رجب: شبِ معراج (مشہور قول)'],['h',8,15,'15 شعبان: شبِ برات'],['h',9,17,'17 رمضان: غزوۂ بدر (2ھ)'],['h',9,20,'20 رمضان: فتحِ مکہ (8ھ)'],['h',9,21,'21 رمضان: شہادتِ سیدنا علی رضی اللہ عنہ (40ھ)'],['h',10,1,'یکم شوال: عیدالفطر'],['h',12,9,'9 ذوالحجہ: یومِ عرفہ'],['h',12,10,'10 ذوالحجہ: عیدالاضحیٰ'],
+['g',3,23,'23 مارچ 1940: قراردادِ لاہور'],['g',8,14,'14 اگست 1947: قیامِ پاکستان'],['g',9,11,'11 ستمبر 1948: وفاتِ قائدِ اعظم'],['g',11,9,'9 نومبر 1877: ولادتِ علامہ اقبال'],['g',12,25,'25 دسمبر 1876: ولادتِ قائدِ اعظم'],['g',4,21,'21 اپریل 1938: وفاتِ علامہ اقبال']];
+function todayEvents(){const t=new Date(),h=hij(t),L=[];for(const[c,m,d,n]of EV)if(c=='h'?(m==h.month+1&&d==h.day):(m==t.getMonth()+1&&d==t.getDate()))L.push(n);
+for(const e of D.events)if((e.cal=='ہجری'?(+e.month==h.month+1&&+e.day==h.day):(+e.month==t.getMonth()+1&&+e.day==t.getDate())))L.push(esc(e.name));return L}
+function flipCard(){const t=new Date(),S=[['#0f5d3a','ہجری',hijS(t)],['#b71c1c','عیسوی',gregS(t)],['#1565c0','بکرمی',desi(t)+' ب'],['#073b27','آج کا دن',t.toLocaleDateString('ur-PK',{weekday:'long'})],['#6a4c00','آج کے واقعات',todayEvents().join('<br>')||'آج کے لیے کوئی واقعہ درج نہیں','16px']];let i=0;
+const show=()=>{const e=$('#flip');if(!e)return clearInterval(FT);const[c,l,v,z]=S[i++%5];e.innerHTML=`<div style="background:${c}"><small>${l}</small><b style="font-size:${z||'30px'}">${v}</b></div>`};FT=setInterval(show,3500);setTimeout(show,0);return'<div class="flip" id="flip" style="min-height:90px"></div>'}
 function settings(){page(dateCard()+`<div class="c">ایپ کا نسخہ (build): ${BUILD||'ویب'}</div>`+'<div class="c">ہجری تاریخ درست کریں: <button onclick="setAdj(-1)">−1 دن</button><button onclick="setAdj(1)">+1 دن</button></div><div class="grid">'+
 [['font(2)','حروف بڑے'],['font(-2)','حروف چھوٹے'],['setPin()','PIN لاک'],['office()','بیک اپ و حساب'],["list('history')",'تعارف و تاریخ'],['share()','ایپ شیئر کریں']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+'</div>')}
 function font(v){const n=Math.min(24,Math.max(12,(+localStorage.getItem('font')||16)+v));localStorage.setItem('font',n);document.body.style.fontSize=n+'px'}
@@ -218,16 +224,18 @@ async function share(){const u='https://github.com/nasreensaifullah68-jpg/difa-e
 try{if(native())await Capacitor.Plugins.Share.share({url:u});else if(navigator.share)await navigator.share({url:u});else prompt('لنک کاپی کریں',u)}catch(e){}}
 function fav(i){const t=tb(),k=Z[i][0];t.fav=t.fav||[];t.fav=t.fav.includes(k)?t.fav.filter(x=>x!=k):[...t.fav,k];save();zikr(i)}
 function favs(){const f=tb().fav||[];page('<h3>پسندیدہ</h3><div class="grid">'+(Z.map((z,i)=>f.includes(z[0])?`<button onclick="zikr(${i})">${z[1]}</button>`:'').join('')||'کسی ذکر پر ♡ دبائیں')+'</div>')}
+const AY=[['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِيْنَ','الانبیاء 21:107'],['وَخَاتَمَ النَّبِيِّيْنَ','الاحزاب 33:40'],['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ','صحیح بخاری 1']];
+const ayah=()=>{const a=AY[Math.floor(Date.now()/864e5)%AY.length];return`<div class="ar">${a[0]}</div>${a[1]}`};
 function home(){
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
-page(flipCard()+dateCard()+`<div class="c dark"><div class="ar">وَخَاتَمَ النَّبِيِّيْنَ</div>سورۃ الاحزاب 33:40</div><div class="grid">`+
+page(flipCard()+dateCard()+`<div class="c dark">${ayah()}</div><div class="grid">`+
 [['quran()','📖 آیات و حدیث'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['settings()','⚙️ سیٹنگز'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
 '</div><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
 function more(){page('<div class="grid">'+Object.entries(T).map(([k,v])=>`<button onclick="list('${k}')">${v}</button>`).join('')+'<button onclick="report()">رپورٹ</button><button onclick="search()">تلاش</button><button onclick="cal()">کیلنڈر</button><button onclick="calc(\'C\')">کیلکولیٹر</button><button onclick="ranks()">درجہ بندی</button><button onclick="duties()">ذمہ داریاں</button><button onclick="week()">ہفتے کی ترتیب</button><button onclick="office()">حساب، بیک اپ، PIN</button></div>')}
 function stat(m){const att=D.programs.filter(p=>(p.present||[]).includes(m.id)).length,adv=D.mashwara.filter(x=>x.by==m.id).length,done=D.tasks.filter(t=>t.by==m.id&&t.status=='مکمل کام').length,open=D.tasks.filter(t=>t.by==m.id&&t.status!='مکمل کام').length,ref=D.members.filter(x=>x.ref==m.id).length,don=sum(D.chanda.filter(c=>c.by==m.id));
 return{m,att,adv,done,open,ref,don,score:att+2*adv+3*done+2*ref}}
 function badge(id){const n=Math.floor(D.programs.filter(p=>(p.present||[]).includes(id)).length/5);return n>=5?'🌙'+'⭐'.repeat(n-5>3?3:n-4):'⭐'.repeat(n)}
-function ranks(){const S=D.members.map(stat),top=(f,l)=>box(l,S.filter(x=>f(x)>0).sort((a,b)=>f(b)-f(a)).slice(0,10).map((x,i)=>`${i+1}۔ ${esc(x.m.name)} ${badge(x.m.id)}: ${f(x)}`));
+function ranks(){if(!D.members.length)return page('<div class="c">درجہ بندی کے لیے پہلے ارکان شامل کریں اور اجلاسوں میں حاضری لگائیں۔</div><button onclick="edit(\'members\')">+ نیا رکن</button>');const S=D.members.map(stat),top=(f,l)=>box(l,S.filter(x=>f(x)>0).sort((a,b)=>f(b)-f(a)).slice(0,10).map((x,i)=>`${i+1}۔ ${esc(x.m.name)} ${badge(x.m.id)}: ${f(x)}`));
 page(top(x=>x.score,'سب سے متحرک (حاضری، مشورے، مکمل کام، نئے ارکان)')+top(x=>x.att,'سب سے زیادہ حاضریاں')+top(x=>x.adv,'سب سے زیادہ مشورے')+top(x=>x.don,'سب سے زیادہ چندہ')+top(x=>x.ref,'سب سے زیادہ ارکان شامل کروائے'))}
 function duties(){const o=now(),T=D.tasks.filter(t=>t.status!='مکمل کام').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
 page('<button onclick="edit(\'tasks\')">+ نیا کام</button>'+(T.map(t=>`<div class="c ${t.date&&t.date<o?'w':''}"><b>${esc(t.name)}</b><br>ذمہ دار: ${nm('members',t.by)}<br>آخری تاریخ: ${esc(t.date)||'مقرر نہیں'} ${t.date&&t.date<o?'(مدت گزر گئی)':''}<br>${esc(t.status)}<br><button onclick="edit('tasks','${t.id}')">ترمیم</button></div>`).join('')||'کوئی ادھورا کام نہیں'))}
@@ -257,9 +265,14 @@ let CE='';
 function calc(k){if(k=='C')CE='';else if(k=='⌫')CE=CE.slice(0,-1);else if(k=='='){try{if(/^[0-9+\-*/.() ]+$/.test(CE))CE=String(Math.round(Function('return('+CE+')')()*1e8)/1e8)}catch(e){CE='غلطی'}}else CE+=k;
 page(`<div class="c dark" style="font-size:28px;direction:ltr">${esc(CE)||'0'}</div><div class="grid" style="grid-template-columns:repeat(4,1fr)">`+['C','⌫','(',')','7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(x=>`<button onclick="calc('${x}')">${x}</button>`).join('')+'</div>')}
 function go(t){$('#m').onchange=null;t?list(t):home()}
-$('#nav').innerHTML=[['home()','🏠<br>ہوم'],['azkar()','🤲<br>اذکار'],['zikr(0)','📿<br>تسبیح'],["list('programs')",'🗓<br>پروگرام'],['more()','⋯<br>مزید']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('');
+const MAIN=[home,azkar,()=>zikr(0),()=>list('programs'),more];let CUR=0;
+const dots=()=>{let d=$('#dots');if(!d){$('header').insertAdjacentHTML('afterend','<div id="dots" style="text-align:center;color:#0f5d3a;letter-spacing:6px"></div>');d=$('#dots')}d.textContent=[0,1,2,3,4].map(i=>i==CUR?'●':'○').join('')};
+const nv=i=>{CUR=(i+5)%5;MAIN[CUR]();dots()};
+$('#nav').innerHTML=['🏠<br>ہوم','🤲<br>اذکار','📿<br>تسبیح','🗓<br>پروگرام','⋯<br>مزید'].map((l,i)=>`<button onclick="nv(${i})">${l}</button>`).join('');
+let X0,Y0;document.addEventListener('touchstart',e=>{X0=e.touches[0].clientX;Y0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-X0,dy=t.clientY-Y0;if(Math.abs(dx)<80||Math.abs(dy)>50||e.target.closest('input,select,textarea,canvas,.ring'))return;if($('#upd')||document.querySelector('[style*="z-index:9"]'))return;nv(CUR+(dx>0?1:-1))},{passive:true});
 $('#today').textContent=day(now());document.body.style.fontSize=(+localStorage.getItem('font')||16)+'px';
-unlock();
+unlock();setTimeout(()=>{try{dots()}catch(e){}},300);
 update();
 if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
