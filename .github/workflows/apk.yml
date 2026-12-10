@@ -27,15 +27,17 @@ jobs:
           npx cap init "دفاع ختم نبوتﷺمظفرگڑھ" pk.difa.khatmenubuwwat --web-dir www
           npx cap add android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' android/app/src/main/AndroidManifest.xml
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n versionCode android/app/build.gradle
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for f in $R/mipmap-*/ic_launcher*.png; do cp icon-512.png "$f"; done
           (cd android && chmod +x gradlew && for i in 1 2 3 4; do ./gradlew assembleDebug && exit 0; sleep 120; done; exit 1)
           echo "$KS" | base64 -d > /tmp/k.p12
           S=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner
-          $S sign --ks /tmp/k.p12 --ks-pass env:KP --out jamaat.apk android/app/build/outputs/apk/debug/app-debug.apk
+          $S sign --ks /tmp/k.p12 --ks-pass env:KP --out jamaat-${{ github.run_number }}.apk android/app/build/outputs/apk/debug/app-debug.apk
+          $S verify --print-certs jamaat-${{ github.run_number }}.apk | head -3
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v${{ github.run_number }} jamaat.apk --title "APK ${{ github.run_number }}"
+        run: gh release create v${{ github.run_number }} jamaat-${{ github.run_number }}.apk --title "APK ${{ github.run_number }}"
