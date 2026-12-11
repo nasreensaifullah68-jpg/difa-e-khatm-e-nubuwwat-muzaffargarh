@@ -169,7 +169,7 @@ if(+r.tag_name.slice(1)>BUILD)document.body.insertAdjacentHTML('beforeend',`<div
 async function restore(f){try{const v=JSON.parse(await f.text());if(!['members','programs','chanda','accounts'].every(k=>Array.isArray(v[k])))throw 0;
 if(confirm('موجودہ ڈیٹا بدل دیا جائے؟')){D={units:[],mashwara:[],history:[],literature:[],tasks:[],officers:[],documents:[],library:[],events:[],...v};save();home()}}catch(e){alert('یہ درست بیک اپ فائل نہیں')}}
 let FT;const page=h=>{clearInterval(FT);$('#m').onchange=null;$('#m').innerHTML=h};
-const box=(h,l)=>`<h3>${h}</h3><div class="c">${l.join('<br>')||'<small>ابھی کوئی ریکارڈ موجود نہیں</small>'}</div>`;
+const box=(h,l,e='ابھی کوئی ریکارڈ درج نہیں')=>`<h3>${h}</h3><div class="c">${l.join('<br>')||e}</div>`;
 function group(a,key){const r={};for(const x of a){const k=key(x)||'درج نہیں';(r[k]=r[k]||[]).push(x)}return Object.entries(r)}
 function report(y=now().slice(0,4)){const live=a=>a.filter(x=>!x.cancel),money=[...live(D.chanda).map(x=>({...x,kind:'آمد',name:'ماہانہ چندہ'})),...live(D.accounts)];
 const line=a=>{const i=sum(a.filter(x=>x.kind=='آمد')),o=sum(a.filter(x=>x.kind=='خرچ'));return`آمد ${i}، خرچ ${o}، فرق ${i-o}`},yr=money.filter(x=>(x.date||'').startsWith(y));
@@ -215,6 +215,7 @@ const EV=[['h',1,1,'یکم محرم: نیا اسلامی سال'],['h',1,10,'10 
 ['g',3,23,'23 مارچ 1940: قراردادِ لاہور'],['g',8,14,'14 اگست 1947: قیامِ پاکستان'],['g',9,11,'11 ستمبر 1948: وفاتِ قائدِ اعظم'],['g',11,9,'9 نومبر 1877: ولادتِ علامہ اقبال'],['g',12,25,'25 دسمبر 1876: ولادتِ قائدِ اعظم'],['g',4,21,'21 اپریل 1938: وفاتِ علامہ اقبال']];
 function todayEvents(){const t=new Date(),h=hij(t),L=[];for(const[c,m,d,n]of EV)if(c=='h'?(m==h.month+1&&d==h.day):(m==t.getMonth()+1&&d==t.getDate()))L.push(n);
 for(const e of D.events)if((e.cal=='ہجری'?(+e.month==h.month+1&&+e.day==h.day):(+e.month==t.getMonth()+1&&+e.day==t.getDate())))L.push(esc(e.name));return L}
+const QV=[['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِيْنَ','الانبیاء 21:107'],['وَخَاتَمَ النَّبِيِّيْنَ','الاحزاب 33:40'],['إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ','صحیح بخاری 1']];
 function flipCard(){const t=new Date(),S=[['#0f5d3a','ہجری',hijS(t)],['#b71c1c','عیسوی',gregS(t)],['#1565c0','بکرمی',desi(t)+' ب'],['#073b27','آج کا دن',t.toLocaleDateString('ur-PK',{weekday:'long'})],['#6a4c00','آج کے واقعات',todayEvents().join('<br>')||'آج کے لیے کوئی واقعہ درج نہیں','16px']];let i=0;
 const show=()=>{const e=$('#flip');if(!e)return clearInterval(FT);const[c,l,v,z]=S[i++%5];e.innerHTML=`<div style="background:${c}"><small>${l}</small><b style="font-size:${z||'30px'}">${v}</b></div>`};FT=setInterval(show,3500);setTimeout(show,0);return'<div class="flip" id="flip" style="min-height:90px"></div>'}
 function settings(){page(dateCard()+`<div class="c">ایپ کا نسخہ (build): ${BUILD||'ویب'}</div>`+'<div class="c">ہجری تاریخ درست کریں: <button onclick="setAdj(-1)">−1 دن</button><button onclick="setAdj(1)">+1 دن</button></div><div class="grid">'+
@@ -228,19 +229,20 @@ const AY=[['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً 
 const ayah=()=>{const a=AY[Math.floor(Date.now()/864e5)%AY.length];return`<div class="ar">${a[0]}</div>${a[1]}`};
 function home(){
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
-page(flipCard()+dateCard()+`<div class="c dark">${ayah()}</div><div class="grid">`+
-[['quran()','📖 آیات و حدیث'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['settings()','⚙️ سیٹنگز'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
-'</div><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
+page(flipCard()+dateCard()+`<div class="c dark"><div class="ar">${QV[Math.floor(Date.now()/864e5)%3][0]}</div>${QV[Math.floor(Date.now()/864e5)%3][1]}</div><div class="c dates"><div>ارکان<br><b>${D.members.length}</b></div><div>آنے والے پروگرام<br><b>${D.programs.filter(p=>p.date>=now()).length}</b></div><div>ادھورے کام<br><b>${D.tasks.filter(t=>t.status!="مکمل کام").length}</b></div><div>آج کی تسبیح<br><b>${Z.reduce((a,z)=>a+(tb().c[z[0]]||0),0)}</b></div></div><div class="grid">`+
+[['quran()','📖 آیات و حدیث'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['search()','🔎 تلاش'],['settings()','⚙️ سیٹنگز'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
+'</div><small>دائیں بائیں سوائپ کر کے پیج بدلیں</small><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
 function more(){page('<div class="grid">'+Object.entries(T).map(([k,v])=>`<button onclick="list('${k}')">${v}</button>`).join('')+'<button onclick="report()">رپورٹ</button><button onclick="search()">تلاش</button><button onclick="cal()">کیلنڈر</button><button onclick="calc(\'C\')">کیلکولیٹر</button><button onclick="ranks()">درجہ بندی</button><button onclick="duties()">ذمہ داریاں</button><button onclick="week()">ہفتے کی ترتیب</button><button onclick="office()">حساب، بیک اپ، PIN</button></div>')}
 function stat(m){const att=D.programs.filter(p=>(p.present||[]).includes(m.id)).length,adv=D.mashwara.filter(x=>x.by==m.id).length,done=D.tasks.filter(t=>t.by==m.id&&t.status=='مکمل کام').length,open=D.tasks.filter(t=>t.by==m.id&&t.status!='مکمل کام').length,ref=D.members.filter(x=>x.ref==m.id).length,don=sum(D.chanda.filter(c=>c.by==m.id));
 return{m,att,adv,done,open,ref,don,score:att+2*adv+3*done+2*ref}}
 function badge(id){const n=Math.floor(D.programs.filter(p=>(p.present||[]).includes(id)).length/5);return n>=5?'🌙'+'⭐'.repeat(n-5>3?3:n-4):'⭐'.repeat(n)}
 function ranks(){if(!D.members.length)return page('<div class="c">درجہ بندی کے لیے پہلے ارکان شامل کریں اور اجلاسوں میں حاضری لگائیں۔</div><button onclick="edit(\'members\')">+ نیا رکن</button>');const S=D.members.map(stat),top=(f,l)=>box(l,S.filter(x=>f(x)>0).sort((a,b)=>f(b)-f(a)).slice(0,10).map((x,i)=>`${i+1}۔ ${esc(x.m.name)} ${badge(x.m.id)}: ${f(x)}`));
+if(!D.members.length)return page(box('درجہ بندی',[],'پہلے ارکان میں رکن شامل کریں، پھر اجلاس میں ان کی حاضری، مشورے اور کام درج ہوں گے تو یہاں درجہ بندی بنے گی'));
 page(top(x=>x.score,'سب سے متحرک (حاضری، مشورے، مکمل کام، نئے ارکان)')+top(x=>x.att,'سب سے زیادہ حاضریاں')+top(x=>x.adv,'سب سے زیادہ مشورے')+top(x=>x.don,'سب سے زیادہ چندہ')+top(x=>x.ref,'سب سے زیادہ ارکان شامل کروائے'))}
 function duties(){const o=now(),T=D.tasks.filter(t=>t.status!='مکمل کام').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
-page('<button onclick="edit(\'tasks\')">+ نیا کام</button>'+(T.map(t=>`<div class="c ${t.date&&t.date<o?'w':''}"><b>${esc(t.name)}</b><br>ذمہ دار: ${nm('members',t.by)}<br>آخری تاریخ: ${esc(t.date)||'مقرر نہیں'} ${t.date&&t.date<o?'(مدت گزر گئی)':''}<br>${esc(t.status)}<br><button onclick="edit('tasks','${t.id}')">ترمیم</button></div>`).join('')||'کوئی ادھورا کام نہیں'))}
+page('<button onclick="edit(\'tasks\')">+ نیا کام</button>'+(T.map(t=>`<div class="c ${t.date&&t.date<o?'w':''}"><b>${esc(t.name)}</b><br>ذمہ دار: ${nm('members',t.by)}<br>آخری تاریخ: ${esc(t.date)||'مقرر نہیں'} ${t.date&&t.date<o?'(مدت گزر گئی)':''}<br>${esc(t.status)}<br><button onclick="edit('tasks','${t.id}')">ترمیم</button></div>`).join('')||'کوئی ادھورا کام نہیں۔ "+ نیا کام" دبا کر کام درج کریں'))}
 function week(){const e=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA'),o=now(),L=[...D.programs.map(p=>[p.date,'پروگرام: '+p.name]),...D.tasks.filter(t=>t.status!='مکمل کام').map(t=>[t.date,'کام: '+t.name])].filter(x=>x[0]>=o&&x[0]<=e).sort();
-page(box('آئندہ سات دن',L.map(([d,n])=>day(d)+' — '+esc(n))))}
+page(box('آئندہ سات دن',L.map(([d,n])=>day(d)+' — '+esc(n)),'اگلے سات دن میں کوئی پروگرام یا کام درج نہیں۔ پروگرام یا کام میں تاریخ کے ساتھ نیا اندراج کریں'))}
 function qr(id){const q=qrcode(0,'M');q.addData('DKN:'+id);q.make();return q}
 function qrImg(id){return window.qrcode?qr(id).createImgTag(5,10):'<small>QR کے لیے انٹرنیٹ چالو کر کے ایپ دوبارہ کھولیں</small>'}
 function addUnit(){const n=prompt('یونٹ کا نام')?.trim();if(!n)return;const u={id:Date.now().toString(36),name:n};D.units.push(u);if(save())$('[name=unit]').add(new Option(n,u.id,true,true))}
@@ -270,7 +272,7 @@ const dots=()=>{let d=$('#dots');if(!d){$('header').insertAdjacentHTML('afterend
 const nv=i=>{CUR=(i+5)%5;MAIN[CUR]();dots()};
 $('#nav').innerHTML=['🏠<br>ہوم','🤲<br>اذکار','📿<br>تسبیح','🗓<br>پروگرام','⋯<br>مزید'].map((l,i)=>`<button onclick="nv(${i})">${l}</button>`).join('');
 let X0,Y0;document.addEventListener('touchstart',e=>{X0=e.touches[0].clientX;Y0=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-X0,dy=t.clientY-Y0;if(Math.abs(dx)<80||Math.abs(dy)>50||e.target.closest('input,select,textarea,canvas,.ring'))return;if($('#upd')||document.querySelector('[style*="z-index:9"]'))return;nv(CUR+(dx>0?1:-1))},{passive:true});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-X0,dy=t.clientY-Y0;if(Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy)||(e.target.closest?e.target:e.target.parentElement)?.closest('input,select,textarea,canvas,.ring'))return;if($('#upd')||document.querySelector('[style*="z-index:9"]'))return;nv(CUR+(dx>0?1:-1))},{passive:true});
 $('#today').textContent=day(now());document.body.style.fontSize=(+localStorage.getItem('font')||16)+'px';
 unlock();setTimeout(()=>{try{dots()}catch(e){}},300);
 update();
