@@ -24,9 +24,25 @@ nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#073b27;justify-c
 @keyframes fl{from{transform:rotateX(-90deg);opacity:0}to{transform:none;opacity:1}}
 .flip{perspective:600px}.flip>div{animation:fl .7s;transform-origin:top;border-radius:16px;padding:12px;text-align:center;color:#fff;border-bottom:5px solid #c59a3d;box-shadow:0 4px 10px #0003}
 .flip small{display:block;opacity:.85}.flip b{font-size:30px}
+
+.grid>button,.b,button{box-shadow:0 4px 0 #8a6a12,0 6px 8px #0003;transition:transform .08s,box-shadow .08s}.grid>button:active,button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a12}
+#splash{position:fixed;inset:0;z-index:60;background:#073b27cc;display:flex;align-items:center;justify-content:center;animation:sp .55s forwards;pointer-events:none}#splash img{width:140px;height:140px;border-radius:50%;border:4px solid #c59a3d}
+@keyframes sp{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div>ضلع مظفرگڑھ، پاکستان</div><div id="today" hidden></div></div><span class="g"><button aria-label="اطلاعات" onclick="list('literature')">🔔</button><button aria-label="سیٹنگز" onclick="settings()">⚙️</button></span></header>
 <nav id="nav"></nav><main id="m"></main>
+<script>window.FBC={apiKey:"AIzaSyCs4dsFiDD22nS-_0l8vi6yyCnegV0bnjQ",authDomain:"difa-khatm-nubuwwat.firebaseapp.com",projectId:"difa-khatm-nubuwwat",storageBucket:"difa-khatm-nubuwwat.firebasestorage.app",messagingSenderId:"898724822265",appId:"1:898724822265:web:c4694a1c9f276bba56f628"}</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,onSnapshot,query,where} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp(window.FBC),auth=getAuth(app),db=getFirestore(app),P=p=>doc(db,...p.split('/'));
+window.FB={signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signUp:(e,p)=>createUserWithEmailAndPassword(auth,e,p),out:()=>signOut(auth),onAuth:c=>onAuthStateChanged(auth,c),
+get:async p=>{const s=await getDoc(P(p));return s.exists()?s.data():null},set:(p,d)=>setDoc(P(p),d,{merge:true}),del:p=>deleteDoc(P(p)),
+list:async c=>(await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()})),
+listen:(t,cb)=>onSnapshot(t?query(collection(db,'records'),where('type','==',t)):collection(db,'records'),s=>cb(s.docChanges().map(c=>({k:c.type,...c.doc.data()}))),e=>cb(null,e))};
+window.dispatchEvent(new Event('fbready'));
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
 <script>
 window.onerror=(m,u,l)=>{let e=document.getElementById('err');if(!e){e=document.createElement('div');e.id='err';e.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#b71c1c;color:#fff;padding:4px;direction:ltr;font-size:12px';document.body.append(e)}e.textContent='خرابی: '+m+' (line '+l+')'};
@@ -54,7 +70,7 @@ library:[['name','کتاب کا نام'],['kind','شعبہ',['قرآن و تفس
 literature:[['name','عنوان'],['kind','قسم',['اشتہار','لٹریچر','اعلان']],['date','تاریخ','date'],['link','لنک','url'],['image','تصویر','file'],['note','تفصیل','area']]};
 const find=(t,id)=>D[t].find(x=>x.id==id),nm=(t,id)=>esc(find(t,id)?.name||'');
 const sum=a=>a.reduce((s,x)=>s+(x.cancel?0:+x.amount||0),0);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){alert('محفوظ نہیں ہوا، جگہ بھر گئی ہے');return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));setTimeout(()=>window.push&&push(),0);return true}catch(e){alert('محفوظ نہیں ہوا، جگہ بھر گئی ہے');return false}}
 function missed(m){if(m.state=='محفوظ شدہ'||!+m.fee||!m.joined)return[];const r=[];let[y,n]=m.joined.split('-').map(Number);const end=now().slice(0,7);
 for(;;){const k=y+'-'+String(n).padStart(2,'0');if(k>end)break;
 if(sum(D.chanda.filter(c=>c.by==m.id&&c.month==k))<+m.fee)r.push(k);if(++n>12){n=1;y++}}return r}
@@ -69,7 +85,7 @@ h+=`<div>آمد ${a} | خرچ ${e} | فرق ${a-e}</div><button onclick="attend(
 if(t=='library')h+=link(x.link,'کتاب کھولیں');
 if(t=='literature'||t=='documents')h+=(x.image?`<img style="max-width:100%" src="${esc(x.image)}">`:'')+link(x.link,'کھولیں');
 if(x.cancel)h='<b class="w">منسوخ شدہ</b>'+h;
-return `<div class="c">${h}<button onclick="edit('${t}','${x.id}')">ترمیم</button></div>`}
+return `<div class="c">${h}${perms(t,'edit')?`<button onclick="edit('${t}','${x.id}')">ترمیم</button>`:''}</div>`}
 function remind(m,x){const w=(m.whatsapp||'').replace(/\D/g,'').replace(/^0/,'92');
 return w?'<br>'+link('https://wa.me/'+w+'?text='+encodeURIComponent('السلام علیکم '+m.name+'، آپ کا ماہانہ چندہ ان مہینوں کا باقی ہے: '+x.join('، ')+'۔ جزاک اللہ'),'یاد دہانی بھیجیں'):''}
 function dash(){const m=now().slice(0,7),cur=a=>a.filter(x=>(x.date||'').startsWith(m));
@@ -83,7 +99,7 @@ $('#m').innerHTML=(old?'<div class="c w">ایک ہفتے سے بیک اپ نہی
 <h3>آئندہ پروگرام</h3>${next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'}
 <h3>بقایا چندہ</h3>${D.members.map(m=>{const x=missed(m);return x.length?`<div class="c w">${esc(m.name)}: ${x.length} ماہ (${x.join('، ')})${remind(m,x)}</div>`:''}).join('')||'کوئی بقایا نہیں'}
 <button onclick="setPin()">PIN لاک</button><h3>بیک اپ</h3><button onclick="backup()">بیک اپ محفوظ کریں</button><label>بیک اپ واپس لائیں<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`}
-function list(t){$('#m').innerHTML=`${D[t].length?'':'<div class="c">ابھی کوئی اندراج نہیں۔ نیچے دیے بٹن سے پہلا اندراج شامل کریں۔</div>'}<button onclick="edit('${t}')">+ نیا اندراج</button><input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="excel('${t}')">ایکسل فہرست</button><button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
+function list(t){$('#m').innerHTML=`${D[t].length?'':'<div class="c">ابھی کوئی اندراج نہیں۔ نیچے دیے بٹن سے پہلا اندراج شامل کریں۔</div>'}${perms(t,'add')?`<button onclick="edit('${t}')">+ نیا اندراج</button>`:''}<input placeholder="تلاش" oninput="for(const c of document.querySelectorAll('.c'))c.hidden=!c.textContent.includes(this.value)">`+D[t].map(x=>card(t,x)).join('');$('#m').insertAdjacentHTML('afterbegin',`<button onclick="excel('${t}')">ایکسل فہرست</button><button onclick="pdf('${T[t]}')">PDF نکالیں</button>`)}
 function edit(t,id){const x=id?find(t,id):{joined:now(),date:now(),month:now().slice(0,7)};
 if(!id&&t=='members')x.no=String(Math.max(0,...D.members.map(m=>parseInt(m.no)||0))+1);
 $('#m').innerHTML=`<h3>${T[t]}</h3><form id="f">${S[t].map(([k,l,y='text'])=>{const v=esc(x[k]);let i;
@@ -219,7 +235,7 @@ const QV=[['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً 
 function flipCard(){const t=new Date(),S=[['#0f5d3a','ہجری',hijS(t)],['#b71c1c','عیسوی',gregS(t)],['#1565c0','بکرمی',desi(t)+' ب'],['#073b27','آج کا دن',t.toLocaleDateString('ur-PK',{weekday:'long'})],['#6a4c00','آج کے واقعات',todayEvents().join('<br>')||'آج کے لیے کوئی واقعہ درج نہیں','16px']];let i=0;
 const show=()=>{const e=$('#flip');if(!e)return clearInterval(FT);const[c,l,v,z]=S[i++%5];e.innerHTML=`<div style="background:${c}"><small>${l}</small><b style="font-size:${z||'30px'}">${v}</b></div>`};FT=setInterval(show,3500);setTimeout(show,0);return'<div class="flip" id="flip" style="min-height:90px"></div>'}
 function settings(){page(dateCard()+`<div class="c">ایپ کا نسخہ (build): ${BUILD||'ویب'}</div>`+'<div class="c">ہجری تاریخ درست کریں: <button onclick="setAdj(-1)">−1 دن</button><button onclick="setAdj(1)">+1 دن</button></div><div class="grid">'+
-[['font(2)','حروف بڑے'],['font(-2)','حروف چھوٹے'],['setPin()','PIN لاک'],['office()','بیک اپ و حساب'],["list('history')",'تعارف و تاریخ'],['share()','ایپ شیئر کریں']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+'</div>')}
+[['font(2)','حروف بڑے'],['font(-2)','حروف چھوٹے'],['setPin()','PIN لاک'],['cloud()','آن لائن لاگ ان'],['office()','بیک اپ و حساب'],["list('history')",'تعارف و تاریخ'],['share()','ایپ شیئر کریں']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+'</div>')}
 function font(v){const n=Math.min(24,Math.max(12,(+localStorage.getItem('font')||16)+v));localStorage.setItem('font',n);document.body.style.fontSize=n+'px'}
 async function share(){const u='https://github.com/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest/download/jamaat.apk';
 try{if(native())await Capacitor.Plugins.Share.share({url:u});else if(navigator.share)await navigator.share({url:u});else prompt('لنک کاپی کریں',u)}catch(e){}}
@@ -230,7 +246,7 @@ const ayah=()=>{const a=AY[Math.floor(Date.now()/864e5)%AY.length];return`<div c
 function home(){
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
 page(flipCard()+dateCard()+`<div class="c dark"><div class="ar">${QV[Math.floor(Date.now()/864e5)%3][0]}</div>${QV[Math.floor(Date.now()/864e5)%3][1]}</div><div class="c dates"><div>ارکان<br><b>${D.members.length}</b></div><div>آنے والے پروگرام<br><b>${D.programs.filter(p=>p.date>=now()).length}</b></div><div>ادھورے کام<br><b>${D.tasks.filter(t=>t.status!="مکمل کام").length}</b></div><div>آج کی تسبیح<br><b>${Z.reduce((a,z)=>a+(tb().c[z[0]]||0),0)}</b></div></div><div class="grid">`+
-[['quran()','📖 آیات و حدیث'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['search()','🔎 تلاش'],['settings()','⚙️ سیٹنگز'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
+[['quran()','📖 آیات و حدیث'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['search()','🔎 تلاش'],['settings()','⚙️ سیٹنگز'],['cloud()','☁️ آن لائن لاگ ان'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
 '</div><small>دائیں بائیں سوائپ کر کے پیج بدلیں</small><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
 function more(){page('<div class="grid">'+Object.entries(T).map(([k,v])=>`<button onclick="list('${k}')">${v}</button>`).join('')+'<button onclick="report()">رپورٹ</button><button onclick="search()">تلاش</button><button onclick="cal()">کیلنڈر</button><button onclick="calc(\'C\')">کیلکولیٹر</button><button onclick="ranks()">درجہ بندی</button><button onclick="duties()">ذمہ داریاں</button><button onclick="week()">ہفتے کی ترتیب</button><button onclick="office()">حساب، بیک اپ، PIN</button></div>')}
 function stat(m){const att=D.programs.filter(p=>(p.present||[]).includes(m.id)).length,adv=D.mashwara.filter(x=>x.by==m.id).length,done=D.tasks.filter(t=>t.by==m.id&&t.status=='مکمل کام').length,open=D.tasks.filter(t=>t.by==m.id&&t.status!='مکمل کام').length,ref=D.members.filter(x=>x.ref==m.id).length,don=sum(D.chanda.filter(c=>c.by==m.id));
@@ -267,14 +283,44 @@ let CE='';
 function calc(k){if(k=='C')CE='';else if(k=='⌫')CE=CE.slice(0,-1);else if(k=='='){try{if(/^[0-9+\-*/.() ]+$/.test(CE))CE=String(Math.round(Function('return('+CE+')')()*1e8)/1e8)}catch(e){CE='غلطی'}}else CE+=k;
 page(`<div class="c dark" style="font-size:28px;direction:ltr">${esc(CE)||'0'}</div><div class="grid" style="grid-template-columns:repeat(4,1fr)">`+['C','⌫','(',')','7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(x=>`<button onclick="calc('${x}')">${x}</button>`).join('')+'</div>')}
 function go(t){$('#m').onchange=null;t?list(t):home()}
+// ---- cloud (Firebase): login, roles, live sync ----
+const SYN=['members','units','programs','mashwara','chanda','accounts','history','literature','tasks','officers','documents','library','events'];
+let ME=null,UN=[],SM={};try{SM=JSON.parse(localStorage.getItem('syncmap')||'{}')}catch(e){}
+const perms=(t,a)=>!ME||ME.role=='superadmin'||(ME.role=='admin'&&!!(ME.perms||{})[t+'_'+a]);
+const saveSM=()=>{try{localStorage.setItem('syncmap',JSON.stringify(SM))}catch(e){}};
+function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;bottom:84px;left:10px;right:10px;background:#073b27;color:#fff;padding:8px;border-radius:10px;z-index:50;text-align:center';document.body.append(e)}e.textContent=m;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,3500)}
+function push(){if(!window.FB||!ME||!['admin','superadmin'].includes(ME.role))return;
+for(const t of SYN)for(const x of D[t]||[]){const k=t+'__'+x.id,h=JSON.stringify(x);if(SM[k]==h)continue;if(!perms(t,SM[k]?'edit':'add'))continue;
+FB.set('records/'+k,{type:t,id:x.id,data:h,by:ME.uid,at:Date.now()}).then(()=>{SM[k]=h;saveSM()}).catch(e=>toast('آن لائن محفوظ نہیں ہوا: '+(e.code||e.message)))}}
+function apply(ch,err){if(!ch)return toast('ڈیٹا نہیں آ سکا: '+(err&&err.code));let n=0;
+for(const c of ch){const k=c.type+'__'+c.id;if(!SYN.includes(c.type))continue;const arr=D[c.type];const i=arr.findIndex(a=>a.id==c.id);
+if(c.k=='removed'){if(i>=0)arr.splice(i,1);delete SM[k];n++;continue}let o;try{o=JSON.parse(c.data)}catch(e){continue}
+if(i>=0&&JSON.stringify(arr[i])==c.data){SM[k]=c.data;continue}if(i>=0)arr[i]=o;else arr.push(o);SM[k]=c.data;n++}
+if(n){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}saveSM();toast('تازہ ڈیٹا آ گیا ('+n+')')}}
+function cloudInit(){if(!window.FB)return window.addEventListener('fbready',cloudInit,{once:true});
+FB.onAuth(async u=>{UN.forEach(f=>f());UN=[];if(!u){ME=null;return}try{let p=await FB.get('users/'+u.uid);if(!p){p={email:u.email,role:'pending'};await FB.set('users/'+u.uid,p)}
+ME={uid:u.uid,email:u.email,role:p.role,perms:p.perms||{}};if(ME.role=='pending')return;
+if(['admin','superadmin'].includes(ME.role)){UN.push(FB.listen(null,apply));push()}
+else{const v=await FB.get('config/visibility')||{};for(const t of SYN)if(v[t])UN.push(FB.listen(t,apply))}toast('کلاؤڈ سے منسلک')}catch(e){toast('کلاؤڈ خرابی: '+(e.code||e.message))}})}
+function cloud(){page(`<div class="c">کلاؤڈ: ${ME?esc(ME.email)+' — '+({pending:'منظوری کا انتظار',member:'رکن (صرف دیکھ سکتا ہے)',admin:'ایڈمن',superadmin:'سپر ایڈمن'})[ME.role]:'منسلک نہیں'}</div>`+
+(ME?'<button onclick="FB.out()">لاگ آؤٹ</button>'+(ME.role=='superadmin'?'<button onclick="adminPanel()">سپر ایڈمن پینل</button>':''):
+'<div class="c"><small>نوٹ: پہلی بار لاگ ان سے پہلے بیک اپ لے لیں</small><input id="em" type="email" placeholder="ای میل" style="direction:ltr"><input id="pw" type="password" placeholder="پاس ورڈ (6 حروف سے زیادہ)" style="direction:ltr"><button onclick="login(1)">لاگ ان</button><button onclick="login(0)">نیا کھاتہ بنائیں</button></div>'))}
+async function login(inn){if(!window.FB)return alert('انٹرنیٹ چالو کر کے ایپ دوبارہ کھولیں');try{await(inn?FB.signIn:FB.signUp)($('#em').value.trim(),$('#pw').value);setTimeout(cloud,1500)}catch(e){alert('نہیں ہو سکا: '+(e.code||e.message))}}
+async function adminPanel(){let U=[],V={};try{U=await FB.list('users');V=await FB.get('config/visibility')||{}}catch(e){return alert('پینل نہیں کھلا: '+(e.code||e.message))}
+page('<h3>سیکشن کس کے لیے کھلے (ارکان)</h3><div class="c">'+SYN.map(t=>`<label><input style="width:auto" type="checkbox" data-v="${t}" ${V[t]?'checked':''}> ${T[t]||t}</label>`).join('<br>')+'</div><button onclick="saveVis()">محفوظ کریں</button><h3>صارفین</h3>'+
+U.map(u=>`<div class="c" data-u="${esc(u.id)}"><b>${esc(u.email)}</b><select data-r>${['pending','member','admin','superadmin'].map(r=>`<option ${u.role==r?'selected':''}>${r}</option>`).join('')}</select>
+<details><summary>ایڈمن کی اجازتیں</summary>${SYN.map(t=>`<div>${T[t]||t}: <label><input style="width:auto" type="checkbox" data-p="${t}_add" ${(u.perms||{})[t+'_add']?'checked':''}> اضافہ</label> <label><input style="width:auto" type="checkbox" data-p="${t}_edit" ${(u.perms||{})[t+'_edit']?'checked':''}> ترمیم</label></div>`).join('')}</details><button onclick="saveUser(this)">محفوظ</button></div>`).join('')+'<button onclick="SM={};push();toast(\'تمام مقامی ریکارڈ آن لائن بھیجے جا رہے ہیں\')">مقامی ڈیٹا آن لائن بھیجیں</button>')}
+async function saveVis(){const v={};document.querySelectorAll('[data-v]').forEach(c=>v[c.dataset.v]=c.checked);try{await FB.set('config/visibility',v);toast('محفوظ ہو گیا')}catch(e){alert(e.code||e.message)}}
+async function saveUser(b){const d=b.closest('[data-u]'),pm={};d.querySelectorAll('[data-p]').forEach(c=>pm[c.dataset.p]=c.checked);try{await FB.set('users/'+d.dataset.u,{role:d.querySelector('[data-r]').value,perms:pm});toast('محفوظ ہو گیا')}catch(e){alert(e.code||e.message)}}
 const MAIN=[home,azkar,()=>zikr(0),()=>list('programs'),more];let CUR=0;
 const dots=()=>{let d=$('#dots');if(!d){$('header').insertAdjacentHTML('afterend','<div id="dots" style="text-align:center;color:#0f5d3a;letter-spacing:6px"></div>');d=$('#dots')}d.textContent=[0,1,2,3,4].map(i=>i==CUR?'●':'○').join('')};
 const nv=i=>{CUR=(i+5)%5;MAIN[CUR]();dots()};
 $('#nav').innerHTML=['🏠<br>ہوم','🤲<br>اذکار','📿<br>تسبیح','🗓<br>پروگرام','⋯<br>مزید'].map((l,i)=>`<button onclick="nv(${i})">${l}</button>`).join('');
-let X0,Y0;document.addEventListener('touchstart',e=>{X0=e.touches[0].clientX;Y0=e.touches[0].clientY},{passive:true});
+let X0,Y0;document.addEventListener('click',e=>{if(e.target.closest('.grid>button')&&!document.getElementById('splash')){document.body.insertAdjacentHTML('beforeend','<div id="splash"><img src="icon-192.png" alt=""></div>');setTimeout(()=>document.getElementById('splash')?.remove(),550)}});
+document.addEventListener('touchstart',e=>{X0=e.touches[0].clientX;Y0=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-X0,dy=t.clientY-Y0;if(Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy)||(e.target.closest?e.target:e.target.parentElement)?.closest('input,select,textarea,canvas,.ring'))return;if($('#upd')||document.querySelector('[style*="z-index:9"]'))return;nv(CUR+(dx>0?1:-1))},{passive:true});
 $('#today').textContent=day(now());document.body.style.fontSize=(+localStorage.getItem('font')||16)+'px';
-unlock();setTimeout(()=>{try{dots()}catch(e){}},300);
+cloudInit();unlock();setTimeout(()=>{try{dots()}catch(e){}},300);
 update();
 if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
