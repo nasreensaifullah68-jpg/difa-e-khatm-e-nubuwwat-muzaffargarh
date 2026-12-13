@@ -30,15 +30,15 @@ nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:#073b27;justify-c
 @keyframes sp{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 body.dk{background:#0e1a15;color:#e6efe8}body.dk .c,body.dk .grid>button{background:#16291f;color:#e6efe8;border-color:#5b4a1c}body.dk input,body.dk select,body.dk textarea{background:#1d3328;color:#fff}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div>ضلع مظفرگڑھ، پاکستان</div><div id="today" hidden></div></div><span class="g"><button aria-label="اطلاعات" onclick="list('literature')">🔔</button><button aria-label="سیٹنگز" onclick="settings()">⚙️</button></span></header>
+<header><img src="icon-192.png" alt=""><div><b>دفاع ختم نبوتﷺمظفرگڑھ</b><div>ضلع مظفرگڑھ، پاکستان <small id="cl"></small></div><div id="today" hidden></div></div><span class="g"><button aria-label="اطلاعات" onclick="list('literature')">🔔</button><button aria-label="سیٹنگز" onclick="settings()">⚙️</button></span></header>
 <nav id="nav"></nav><main id="m"></main>
 <script>window.FBC={apiKey:"AIzaSyCs4dsFiDD22nS-_0l8vi6yyCnegV0bnjQ",authDomain:"difa-khatm-nubuwwat.firebaseapp.com",projectId:"difa-khatm-nubuwwat",storageBucket:"difa-khatm-nubuwwat.firebasestorage.app",messagingSenderId:"898724822265",appId:"1:898724822265:web:c4694a1c9f276bba56f628"}</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,onSnapshot,query,where} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp(window.FBC),auth=getAuth(app),db=getFirestore(app),P=p=>doc(db,...p.split('/'));
-window.FB={signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signUp:(e,p)=>createUserWithEmailAndPassword(auth,e,p),out:()=>signOut(auth),onAuth:c=>onAuthStateChanged(auth,c),
+window.FB={signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signUp:(e,p)=>createUserWithEmailAndPassword(auth,e,p),out:()=>signOut(auth),reset:e=>sendPasswordResetEmail(auth,e),onAuth:c=>onAuthStateChanged(auth,c),
 get:async p=>{const s=await getDoc(P(p));return s.exists()?s.data():null},set:(p,d)=>setDoc(P(p),d,{merge:true}),del:p=>deleteDoc(P(p)),
 list:async c=>(await getDocs(collection(db,c))).docs.map(d=>({id:d.id,...d.data()})),
 listen:(t,cb)=>onSnapshot(t?query(collection(db,'records'),where('type','==',t)):collection(db,'records'),s=>cb(s.docChanges().map(c=>({k:c.type,...c.doc.data()}))),e=>cb(null,e))};
@@ -234,7 +234,7 @@ let st=0;for(let k=0;k<400;k++){const d=new Date(Date.now()-k*864e5).toLocaleDat
 hist=box('درود کا ریکارڈ',['مسلسل دن: '+st,...days.map(d=>d+': '+(t.day[d]||0)),'اس ماہ: '+Object.entries(t.day).filter(([d])=>d.startsWith(m)).reduce((a,[,v])=>a+v,0)])}
 page(`<div class="c"><div class="ar">${z[2]}</div><div>${z[3]}</div><small>${z[5]||''}</small></div><button class="ring" style="background:conic-gradient(#c59a3d ${per}%,#e9dfc2 0)" onclick="tap(${i},1)"><span>${n} / ${g}</span></button>
 <div class="dark c">${n>=g?'ماشاءاللہ، ہدف مکمل':'باقی: '+(g-n)}</div><button onclick="tap(${i},-1)">واپس</button><button onclick="clearZ(${i})">دوبارہ شروع</button><button onclick="setGoal(${i})">ہدف</button><button onclick="zikr(${(i+1)%Z.length})">اگلا ذکر</button><button onclick="fav(${i})">${(t.fav||[]).includes(z[0])?'♥':'♡'} پسند</button>${hist}`)}
-function tap(i,v){const z=Z[i],t=tb(),n=t.c[z[0]]||0;if(n+v<0)return;t.c[z[0]]=n+v;if(z[0]=='d')t.day[now()]=Math.max(0,(t.day[now()]||0)+v);save();if(v>0&&n+v==goal(z))navigator.vibrate?.(200);zikr(i)}
+function tap(i,v){const z=Z[i],t=tb(),n=t.c[z[0]]||0;if(n+v<0)return;t.c[z[0]]=n+v;if(v>0)try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}if(z[0]=='d')t.day[now()]=Math.max(0,(t.day[now()]||0)+v);save();if(v>0&&n+v==goal(z))navigator.vibrate?.(200);zikr(i)}
 function clearZ(i){if(confirm('گنتی صفر کریں؟')){tb().c[Z[i][0]]=0;save();zikr(i)}}
 function setGoal(i){const v=parseInt(prompt('نیا ہدف',goal(Z[i])));if(v>0){tb().goal[Z[i][0]]=v;save();zikr(i)}}
 function azkar(){page('<div class="grid">'+Z.map((z,i)=>`<button onclick="zikr(${i})">${z[1]}<br><small>${tb().c[z[0]]||0} / ${goal(z)}</small></button>`).join('')+'</div>')}
@@ -264,11 +264,12 @@ const ayah=()=>{const a=AY[Math.floor(Date.now()/864e5)%AY.length];return`<div c
 function ads(){const L=[...D.literature].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);if(!L.length)return'';let i=0;
 const show=()=>{const e=$('#ads');if(!e)return clearInterval(FT2);const x=L[i++%L.length];e.innerHTML=`<div class="c" onclick="list('literature')" style="text-align:center"><small>${esc(x.kind||'اعلان')} ${esc(x.date||'')}</small><br><b>${esc(x.name)}</b>${x.image?`<br><img src="${esc(x.image)}" style="max-width:100%;max-height:200px">`:''}</div>`};
 FT2=setInterval(show,4500);setTimeout(show,0);return'<div id="ads"></div>'}
+function dailyDua(){const L=Z.map((z,i)=>[z,i]).filter(([z])=>z[5]&&z[2].length<130);const[z,i]=L[Math.floor(Date.now()/864e5)%L.length];return`<div class="c" onclick="zikr(${i})" style="text-align:center"><small>آج کا ذکر / دعا</small><div class="ar">${z[2]}</div>${z[3]}<br><small>${z[5]}</small></div>`}
 function home(){
 const next=D.programs.filter(p=>p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
 page(flipCard()+ads()+dateCard()+`<div class="c dark"><div class="ar">${QV[Math.floor(Date.now()/864e5)%3][0]}</div>${QV[Math.floor(Date.now()/864e5)%3][1]}</div><div class="c" style="text-align:center">${nextPrayer()}${ramadan()?'<br>'+ramadan():''}</div><div class="c dates"><div>ارکان<br><b>${D.members.length}</b></div><div>آنے والے پروگرام<br><b>${D.programs.filter(p=>p.date>=now()).length}</b></div><div>ادھورے کام<br><b>${D.tasks.filter(t=>t.status!="مکمل کام").length}</b></div><div>آج کی تسبیح<br><b>${Z.reduce((a,z)=>a+(tb().c[z[0]]||0),0)}</b></div></div><div class="grid">`+
 [['quran()','📖 آیات و حدیث'],['surahs()','📗 منتخب سورتیں'],['namaz()','🕌 اوقاتِ نماز'],['namaz()','🧭 قبلہ رخ'],['cal()','📅 کیلنڈر'],['ranks()','🏅 درجہ بندی'],['duties()','📋 ذمہ داریاں'],['week()','🗓 ہفتے کی ترتیب'],['calc(\'C\')','🧮 کیلکولیٹر'],['favs()','♡ پسندیدہ'],['library()','📚 لائبریری'],['search()','🔎 تلاش'],['settings()','⚙️ سیٹنگز'],['cloud()','☁️ آن لائن لاگ ان'],['azkar()','🤲 روزمرہ اذکار'],['zikr(0)','📿 تسبیح'],['zikr(4)','🌙 درود کاؤنٹر'],["list('programs')",'🗓 پروگرام'],["list('literature')",'📢 خبریں و اعلانات'],['office()','🏢 دفتر و حساب']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+
-'</div><small>دائیں بائیں سوائپ کر کے پیج بدلیں</small><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
+'</div>'+dailyDua()+'<small>دائیں بائیں سوائپ کر کے پیج بدلیں</small><h3>آنے والے پروگرام</h3>'+(next.map(p=>card('programs',p)).join('')||'کوئی پروگرام درج نہیں'))}
 function more(){page('<div class="grid">'+Object.entries(T).map(([k,v])=>`<button onclick="list('${k}')">${v}</button>`).join('')+'<button onclick="report()">رپورٹ</button><button onclick="search()">تلاش</button><button onclick="cal()">کیلنڈر</button><button onclick="calc(\'C\')">کیلکولیٹر</button><button onclick="ranks()">درجہ بندی</button><button onclick="duties()">ذمہ داریاں</button><button onclick="week()">ہفتے کی ترتیب</button><button onclick="office()">حساب، بیک اپ، PIN</button></div>')}
 function stat(m){const att=D.programs.filter(p=>(p.present||[]).includes(m.id)).length,adv=D.mashwara.filter(x=>x.by==m.id).length,done=D.tasks.filter(t=>t.by==m.id&&t.status=='مکمل کام').length,open=D.tasks.filter(t=>t.by==m.id&&t.status!='مکمل کام').length,ref=D.members.filter(x=>x.ref==m.id).length,don=sum(D.chanda.filter(c=>c.by==m.id));
 return{m,att,adv,done,open,ref,don,score:att+2*adv+3*done+2*ref}}
@@ -319,14 +320,18 @@ if(c.k=='removed'){if(i>=0)arr.splice(i,1);delete SM[k];n++;continue}let o;try{o
 if(i>=0&&JSON.stringify(arr[i])==c.data){SM[k]=c.data;continue}if(i>=0)arr[i]=o;else arr.push(o);SM[k]=c.data;n++}
 if(n){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}saveSM();toast('تازہ ڈیٹا آ گیا ('+n+')')}}
 function cloudInit(){if(!window.FB)return window.addEventListener('fbready',cloudInit,{once:true});
-FB.onAuth(async u=>{UN.forEach(f=>f());UN=[];if(!u){ME=null;return}try{let p=await FB.get('users/'+u.uid);if(!p){p={email:u.email,role:'pending'};await FB.set('users/'+u.uid,p)}
-ME={uid:u.uid,email:u.email,role:p.role,perms:p.perms||{}};if(ME.role=='pending')return;
+FB.onAuth(async u=>{UN.forEach(f=>f());UN=[];if(!u){ME=null;setCl();return}try{let p=await FB.get('users/'+u.uid);if(!p){p={email:u.email,role:'pending'};await FB.set('users/'+u.uid,p)}
+ME={uid:u.uid,email:u.email,role:p.role,perms:p.perms||{}};setCl();if(ME.role=='pending')return;
 if(['admin','superadmin'].includes(ME.role)){UN.push(FB.listen(null,apply));push()}
 else{const v=await FB.get('config/visibility')||{};for(const t of SYN)if(v[t])UN.push(FB.listen(t,apply))}toast('کلاؤڈ سے منسلک')}catch(e){toast('کلاؤڈ خرابی: '+(e.code||e.message))}})}
+const RN={pending:'منظوری کا انتظار',member:'رکن',admin:'ایڈمن',superadmin:'سپر ایڈمن'};
+function setCl(){const e=$('#cl');if(e)e.textContent=ME?'☁️ '+RN[ME.role]:''}
+function errMsg(e){return({'auth/invalid-credential':'ای میل یا پاس ورڈ درست نہیں','auth/wrong-password':'پاس ورڈ درست نہیں','auth/user-not-found':'یہ ای میل رجسٹر نہیں','auth/email-already-in-use':'یہ ای میل پہلے سے موجود ہے، لاگ ان کریں','auth/weak-password':'پاس ورڈ کم از کم 6 حروف کا ہو','auth/invalid-email':'ای میل درست نہیں','auth/network-request-failed':'انٹرنیٹ نہیں ہے','auth/too-many-requests':'بہت زیادہ کوششیں، کچھ دیر بعد دوبارہ کوشش کریں'})[e.code]||('نہیں ہو سکا: '+(e.code||e.message))}
+async function resetPw(){const m=($('#em').value||'').trim();if(!m)return alert('پہلے اپنی ای میل لکھیں');try{await FB.reset(m);alert('پاس ورڈ بدلنے کا لنک ای میل پر بھیج دیا گیا')}catch(e){alert(errMsg(e))}}
 function cloud(){page(`<div class="c">کلاؤڈ: ${ME?esc(ME.email)+' — '+({pending:'منظوری کا انتظار',member:'رکن (صرف دیکھ سکتا ہے)',admin:'ایڈمن',superadmin:'سپر ایڈمن'})[ME.role]:'منسلک نہیں'}</div>`+
 (ME?'<button onclick="FB.out()">لاگ آؤٹ</button>'+(ME.role=='superadmin'?'<button onclick="adminPanel()">سپر ایڈمن پینل</button>':''):
-'<div class="c"><small>نوٹ: پہلی بار لاگ ان سے پہلے بیک اپ لے لیں</small><input id="em" type="email" placeholder="ای میل" style="direction:ltr"><input id="pw" type="password" placeholder="پاس ورڈ (6 حروف سے زیادہ)" style="direction:ltr"><button onclick="login(1)">لاگ ان</button><button onclick="login(0)">نیا کھاتہ بنائیں</button></div>'))}
-async function login(inn){if(!window.FB)return alert('انٹرنیٹ چالو کر کے ایپ دوبارہ کھولیں');try{await(inn?FB.signIn:FB.signUp)($('#em').value.trim(),$('#pw').value);setTimeout(cloud,1500)}catch(e){alert('نہیں ہو سکا: '+(e.code||e.message))}}
+'<div class="c"><small>نوٹ: پہلی بار لاگ ان سے پہلے بیک اپ لے لیں</small><input id="em" type="email" placeholder="ای میل" style="direction:ltr"><input id="pw" type="password" placeholder="پاس ورڈ (6 حروف سے زیادہ)" style="direction:ltr"><button onclick="login(1)">لاگ ان</button><button onclick="login(0)">نیا کھاتہ بنائیں</button><button onclick="resetPw()">پاس ورڈ بھول گئے</button></div>'))}
+async function login(inn){if(!window.FB)return alert('انٹرنیٹ چالو کر کے ایپ دوبارہ کھولیں');try{await(inn?FB.signIn:FB.signUp)($('#em').value.trim(),$('#pw').value);setTimeout(cloud,1500)}catch(e){alert(errMsg(e))}}
 async function adminPanel(){let U=[],V={};try{U=await FB.list('users');V=await FB.get('config/visibility')||{}}catch(e){return alert('پینل نہیں کھلا: '+(e.code||e.message))}
 page('<h3>سیکشن کس کے لیے کھلے (ارکان)</h3><div class="c">'+SYN.map(t=>`<label><input style="width:auto" type="checkbox" data-v="${t}" ${V[t]?'checked':''}> ${T[t]||t}</label>`).join('<br>')+'</div><button onclick="saveVis()">محفوظ کریں</button><h3>صارفین</h3>'+
 U.map(u=>`<div class="c" data-u="${esc(u.id)}"><b>${esc(u.email)}</b><select data-r>${['pending','member','admin','superadmin'].map(r=>`<option ${u.role==r?'selected':''}>${r}</option>`).join('')}</select>
