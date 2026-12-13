@@ -159,7 +159,7 @@ let f='%PDF-1.4\n';const off=o.map((b,i)=>{const at=f.length;f+=`${i+1} 0 obj\n$
 f+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
 saveFile('record-'+now()+'.pdf',btoa(f),'application/pdf')}
 // prayer times: Muzaffargarh, Karachi 18°, Hanafi asr
-function prayers(){const R=Math.PI/180,LA=30.07,LO=71.19,d=Date.parse(now()+'T07:00Z')/864e5+2440587.5-2451545,
+function prayers(dd){const R=Math.PI/180,LA=30.07,LO=71.19,d=Date.parse((dd||now())+'T07:00Z')/864e5+2440587.5-2451545,
 g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*d)*R,
 ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15,dec=Math.asin(Math.sin(e)*Math.sin(L)),eq=((q/15-ra)%24+36)%24-12,noon=12+5-LO/15-eq;
 const h=a=>Math.acos((Math.sin(a*R)-Math.sin(LA*R)*Math.sin(dec))/(Math.cos(LA*R)*Math.cos(dec)))/R/15;
@@ -168,6 +168,16 @@ const f=t=>{const m=Math.round(t*60);return((Math.floor(m/60)+11)%12+1)+':'+Stri
 const A=[['فجر',noon-h(-18)],['طلوعِ آفتاب',noon-h(-.833)],['ظہر',noon+1/60],['عصر',noon+h(asr)],['غروبِ آفتاب / مغرب',noon+h(-.833)],['عشاء',noon+h(-18)]];window.PT=A;return A.map(([n,t])=>n+': '+f(t))}
 function nextPrayer(){prayers();const d=new Date(),n=d.getHours()+d.getMinutes()/60;let x=PT.find(a=>a[1]>n),add=0;if(!x){x=PT[0];add=24}const m=Math.round((x[1]+add-n)*60);return`اگلی نماز: ${x[0]} — ${Math.floor(m/60)} گھنٹے ${m%60} منٹ بعد`}
 function ramadan(){const t=new Date();for(let i=0;i<400;i++){const h=hij(new Date(+t+i*864e5));if(i==0&&h.month==9)return'رمضان المبارک کا '+h.day+'واں دن';if(h.month==9&&h.day==1)return'رمضان المبارک شروع ہونے میں '+i+' دن (اندازاً)'}return''}
+// free on-device reminders (no server needed)
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+async function scheduleAll(){const n=LN();if(!native()||!n)return;try{const pend=await n.getPending();if(pend.notifications.length)await n.cancel({notifications:pend.notifications});
+const L=[];let id=1;const at=(d,h,m,title,body)=>{const w=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);if(w>new Date())L.push({id:id++,title,body,schedule:{at:w,allowWhileIdle:true}})};
+if(localStorage.getItem('rm_prayer')=='1')for(let k=0;k<4;k++){const d=new Date(Date.now()+k*864e5);prayers(d.toLocaleDateString('en-CA'));for(const[nm,t]of PT)if(nm!='طلوعِ آفتاب'){const m=Math.round(t*60);at(d,Math.floor(m/60),m%60,'اوقاتِ نماز','نماز کا وقت: '+nm)}}
+if(localStorage.getItem('rm_prog')=='1')for(const p of D.programs.filter(p=>p.date>=now()).slice(0,20)){const d=new Date(p.date+'T00:00'),pre=new Date(+d-864e5);at(pre,18,0,'کل پروگرام: '+(p.name||''),(p.place||'')+' '+(p.time||''));at(d,8,0,'آج پروگرام: '+(p.name||''),(p.place||'')+' '+(p.time||''))}
+if(L.length)await n.schedule({notifications:L})}catch(e){toast('یاد دہانی نہیں لگ سکی: '+(e.message||e))}}
+async function remind(k){if(!native()||!LN())return alert('یہ سہولت صرف نئی ایپ (APK) میں چلتی ہے');const on=localStorage.getItem(k)=='1';
+if(!on){try{const r=await LN().requestPermissions();if(r.display!='granted')return alert('اطلاعات کی اجازت نہیں ملی۔ فون کی سیٹنگ سے اجازت دیں')}catch(e){return alert('اجازت نہیں ملی')}}
+localStorage.setItem(k,on?'0':'1');await scheduleAll();toast(on?'یاد دہانی بند':'یاد دہانی چالو');settings()}
 function dark(){const v=localStorage.getItem('dk')=='1'?'0':'1';localStorage.setItem('dk',v);document.body.classList.toggle('dk',v=='1')}
 const adj=()=>+localStorage.getItem('hijriAdj')||0;
 function setAdj(n){localStorage.setItem('hijriAdj',adj()+n);const h=$('#m h3')?.textContent;$('#m').querySelector('.grid')?settings():$('#m').textContent.includes('قبلہ رخ')?namaz():office()}
@@ -260,7 +270,7 @@ const QV=[['وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً 
 function flipCard(){const t=new Date(),S=[['#0f5d3a','ہجری',hijS(t)],['#b71c1c','عیسوی',gregS(t)],['#1565c0','بکرمی',desi(t)+' ب'],['#073b27','آج کا دن',t.toLocaleDateString('ur-PK',{weekday:'long'})],['#6a4c00','آج کے واقعات',todayEvents().join('<br>')||'آج کے لیے کوئی واقعہ درج نہیں','16px']];let i=0;
 const show=()=>{const e=$('#flip');if(!e)return clearInterval(FT);const[c,l,v,z]=S[i++%5];e.innerHTML=`<div style="background:${c}"><small>${l}</small><b style="font-size:${z||'30px'}">${v}</b></div>`};FT=setInterval(show,3500);setTimeout(show,0);return'<div class="flip" id="flip" style="min-height:90px"></div>'}
 function settings(){page(dateCard()+`<div class="c">ایپ کا نسخہ (build): ${BUILD||'ویب'}</div>`+'<div class="c">ہجری تاریخ درست کریں: <button onclick="setAdj(-1)">−1 دن</button><button onclick="setAdj(1)">+1 دن</button></div><div class="grid">'+
-[['dark()','نائٹ موڈ'],['font(2)','حروف بڑے'],['font(-2)','حروف چھوٹے'],['setPin()','PIN لاک'],['cloud()','آن لائن لاگ ان'],['office()','بیک اپ و حساب'],["list('history')",'تعارف و تاریخ'],['share()','ایپ شیئر کریں']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+'</div>')}
+[['dark()','نائٹ موڈ'],['remind(\'rm_prayer\')',(localStorage.getItem('rm_prayer')=='1'?'✔ ':'')+'نماز کی یاد دہانی'],['remind(\'rm_prog\')',(localStorage.getItem('rm_prog')=='1'?'✔ ':'')+'پروگرام کی یاد دہانی'],['font(2)','حروف بڑے'],['font(-2)','حروف چھوٹے'],['setPin()','PIN لاک'],['cloud()','آن لائن لاگ ان'],['office()','بیک اپ و حساب'],["list('history')",'تعارف و تاریخ'],['share()','ایپ شیئر کریں']].map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')+'</div>')}
 function font(v){const n=Math.min(24,Math.max(12,(+localStorage.getItem('font')||16)+v));localStorage.setItem('font',n);if(localStorage.getItem('dk')=='1')document.body.classList.add('dk');document.body.style.fontSize=n+'px'}
 async function share(){const u='https://github.com/nasreensaifullah68-jpg/difa-e-khatm-e-nubuwwat-muzaffargarh/releases/latest/download/jamaat.apk';
 try{if(native())await Capacitor.Plugins.Share.share({url:u});else if(navigator.share)await navigator.share({url:u});else prompt('لنک کاپی کریں',u)}catch(e){}}
@@ -376,7 +386,7 @@ let X0,Y0;document.addEventListener('click',e=>{if(e.target.closest('.grid>butto
 document.addEventListener('touchstart',e=>{X0=e.touches[0].clientX;Y0=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-X0,dy=t.clientY-Y0;if(Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy)||(e.target.closest?e.target:e.target.parentElement)?.closest('input,select,textarea,canvas,.ring'))return;if($('#upd')||document.querySelector('[style*="z-index:9"]'))return;nv(CUR+(dx>0?1:-1))},{passive:true});
 $('#today').textContent=day(now());document.body.style.fontSize=(+localStorage.getItem('font')||16)+'px';
-cloudInit();unlock();setTimeout(()=>{try{dots()}catch(e){}},300);
+cloudInit();unlock();setTimeout(scheduleAll,3000);setTimeout(()=>{try{dots()}catch(e){}},300);
 update();
 if(!native()&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
