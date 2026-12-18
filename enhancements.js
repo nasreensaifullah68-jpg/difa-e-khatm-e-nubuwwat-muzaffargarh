@@ -36,7 +36,18 @@ window.mosquesPage=()=>list('mosques');
 window.upcomingPrograms=function(){const L=D.programs.filter(p=>p.date&&p.date>=now()).sort((a,b)=>a.date.localeCompare(b.date));page(sec('آئندہ آنے والے پروگرام')+(perms('programs','add')?'<button onclick="edit(\'programs\')">+ نیا پروگرام</button>':'')+(L.map(p=>baseCard.call(this,'programs',p)).join('')||'<div class="profile-data">فی الحال کوئی آئندہ پروگرام درج نہیں۔</div>'));};
 const edit0=window.edit;
 window.edit=function(t,id){
- if(t!=='posts')return edit0.apply(this,arguments);
+ if(t!=='posts'){
+   const result=edit0.apply(this,arguments);
+   if(t==='members'){
+     const sel=$('#f [name="post"]');
+     if(sel){
+       const b=document.createElement('button');b.type='button';b.textContent='+ نیا عہدہ بنائیں';
+       b.onclick=()=>{if(!perms('posts','add'))return alert('نیا عہدہ بنانے کی اجازت نہیں۔');const name=prompt('نئے عہدے کا نام لکھیں');if(!name||!name.trim())return;const n=name.trim();if(D.posts.some(p=>p.name===n))return alert('یہ عہدہ پہلے سے موجود ہے۔');D.posts.push({id:'post-'+Date.now().toString(36),name:n,description:''});syncPostOptions();sel.add(new Option(n,n,true,true));save();};
+       sel.parentElement.appendChild(b);
+     }
+   }
+   return result;
+ }
  if(!perms('posts',id?'edit':'add'))return alert('اس کام کی اجازت نہیں۔');
  const x=id?D.posts.find(p=>p.id===id):{name:'',description:''};if(id&&!x)return alert('عہدہ نہیں ملا۔');
  $('#m').innerHTML=sec(id?'عہدے میں ترمیم':'نیا عہدہ')+'<form id="postForm"><label>عہدے کا نام<input name="name" required value="'+E(x.name)+'"></label><label>ذمہ داری / تفصیل<textarea name="description">'+E(x.description||'')+'</textarea></label><button>محفوظ کریں</button>'+(id?'<button type="button" id="postDelete">عہدہ ختم کریں</button>':'')+'</form>';
