@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir www
           cp index.html enhancements.js manifest.json sw.js icon-*.png www/
+          node --check www/enhancements.js
           sed -i "s/const BUILD=0;/const BUILD=${{ github.run_number }};/" www/index.html
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/local-notifications@6
